@@ -7,6 +7,9 @@ import DockToolbox from '../components/DockToolbox.astro';
 import { SITE_PROFILE } from '../data/profile';
 import { ROADMAP_STAGES } from '../data/roadmap';
 import { withBase } from '../utils/paths';
+import { getAllNotes } from '../utils/notes';
+
+const allNotes = await getAllNotes();
 ---
 
 <BaseLayout
@@ -201,7 +204,7 @@ import { withBase } from '../utils/paths';
   <BentoLab client:load baseUrl={import.meta.env.BASE_URL} />
 
   <!-- 02. FEATURED ARTICLES 3D STACKED DECK (zyx322.xyz inspiration) -->
-  <ArticleCardDeck client:visible baseUrl={import.meta.env.BASE_URL} />
+  <ArticleCardDeck client:visible baseUrl={import.meta.env.BASE_URL} articles={allNotes} />
 
   <!-- 03. LIFE PHOTO CURVED CAROUSEL (zyx322.xyz inspiration) -->
   <LifeCarousel client:visible baseUrl={import.meta.env.BASE_URL} />

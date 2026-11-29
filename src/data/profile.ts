@@ -43,6 +43,61 @@ export const SITE_PROFILE = {
     ocRepo: 'https://github.com/lose-sea/objectiveC_learning_code',
     iosDemoRepo: 'https://github.com/lose-sea/iOS_Demo',
   },
+  contact: {
+    // 填写你的公开邮箱后，关于页会自动开启一键复制与 mailto 按钮
+    email: '',
+    // 如将 PDF 简历放到 public/resume.pdf，改为 '/resume.pdf' 即可直接下载
+    resumePdfUrl: '',
+    githubIssuesUrl: 'https://github.com/lose-sea/My-person-site/issues/new',
+    openToInternship: true,
+    internshipTarget: 'iOS 客户端开发实习（Objective-C / Swift / UIKit）',
+  },
+  // 评论区 Giscus 配置（访问 https://giscus.app/zh-CN 获取 repoId 与 categoryId 后填入即可启用）
+  giscus: {
+    repo: 'lose-sea/My-person-site',
+    repoId: '',
+    category: 'Announcements',
+    categoryId: '',
+  },
+  about: {
+    bioParagraphs: [
+      '我是 lose_sea，西安高校计算机科学与技术专业 25 级本科生，现为学校 3G 移动应用开发实验室 iOS 组成员。',
+      '从大一上敲下第一行 C 语言、啃完链表/树/堆与内存存储，到通过实验室考核进入 iOS 组深耕 Objective-C 与 UIKit，再到独立架构并落地完整的音乐社交播放器 MyMusic 与 Spotify 像素级重制工程——我习惯用「真实项目 + 技术复盘笔记」把每个知识盲区踩实。',
+      '目前正在系统推进 Swift 现代语法、并发模型与 SwiftUI，并持续打磨客户端工程架构、音视频播控与本地持久化能力。',
+    ],
+    education: {
+      school: '西安某高校 · 计算机科学与技术（2025 — 2029）',
+      role: '3G 移动应用开发实验室 · iOS 组成员',
+      location: '中国 · 陕西西安',
+      highlights: [
+        '大一上完成 C 语言与经典数据结构手写实现，坚持输出每周技术复盘周报',
+        '大一下系统掌握 Objective-C 底层原理（Runtime / MRC / Block）与 UIKit 纯代码布局',
+        '大二主攻完整 iOS 应用架构（MVC + Service + Manager）、AVPlayer 播控链与 WCDB 持久化，同步进阶 Swift',
+      ],
+    },
+    skillGroups: [
+      {
+        title: 'iOS 客户端核心',
+        color: '#8b7bff',
+        items: ['Objective-C', 'UIKit 纯代码', 'Swift（进阶中）', 'Masonry / AutoLayout', 'AVFoundation / AVPlayer', 'Core Animation'],
+      },
+      {
+        title: '工程架构与数据层',
+        color: '#34d399',
+        items: ['MVC + Service + Manager', 'WCDB (SQLite)', 'GCD 多线程并发', 'AFNetworking / URLSession', 'YYModel / SDWebImage', 'CocoaPods'],
+      },
+      {
+        title: '计算机基础与语言',
+        color: '#56c7ff',
+        items: ['C 语言与指针内存', '数据结构与算法', 'Runtime / objc_msgSend', '内存管理 MRC / ARC', 'HTTP / Socket 网络编程'],
+      },
+      {
+        title: 'Python 与开发工具',
+        color: '#fbbf24',
+        items: ['Python 爬虫与可视化', 'Xcode / Instruments', 'Git & GitHub Actions', 'Astro / TypeScript（建站）'],
+      },
+    ],
+  },
   stats: {
     codingDaysLabel: '编程旅程起点',
     codingStart: '2025.09',

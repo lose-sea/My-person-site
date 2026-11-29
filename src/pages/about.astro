@@ -1,0 +1,297 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_PROFILE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
+import { withBase } from '../utils/paths';
+
+const notesCount = (await getCollection('notes')).length;
+const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 3);
+const { about, contact, identity, location, socials } = SITE_PROFILE;
+---
+
+<BaseLayout
+  title={`关于我 & 简历 · ${SITE_PROFILE.brand}`}
+  description="大二 iOS 开发者 lose_sea 的个人简介、3G 移动应用开发实验室经历、技术栈矩阵、代表作品与联系方式"
+  currentPath="/about"
+>
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-8">
+    <!-- Hero Profile Card -->
+    <header class="bento-card p-6 sm:p-10 specular-edge reveal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-start sm:items-center gap-5">
+          <div class="relative shrink-0">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden ring-2 ring-[var(--accent)]/50 shadow-xl">
+              <img
+                src={SITE_PROFILE.avatarUrl}
+                alt={SITE_PROFILE.displayName}
+                class="w-full h-full object-cover"
+              />
+            </div>
+            {contact.openToInternship && (
+              <span
+                title="欢迎交流与实习机会"
+                class="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-400 text-zinc-950 shadow-md"
+              >
+                OPEN
+              </span>
+            )}
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent)]">
+              <span>ABOUT &amp; RESUME</span>
+              <span class="opacity-40">·</span>
+              <span>{identity.grade}</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+              {SITE_PROFILE.displayName}
+            </h1>
+            <p class="text-sm text-[var(--text-secondary)]">
+              {identity.lab} · {location.cityCn}
+            </p>
+            {contact.openToInternship && (
+              <p class="text-xs font-mono text-emerald-400 pt-0.5">
+                ✦ 关注方向：{contact.internshipTarget}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          {contact.resumePdfUrl ? (
+            <a
+              href={withBase(contact.resumePdfUrl)}
+              download
+              class="px-4 py-2.5 rounded-full text-xs font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all shadow-lg shadow-violet-500/20"
+            >
+              下载 PDF 简历 ↓
+            </a>
+          ) : (
+            <button
+              type="button"
+              id="print-resume-btn"
+              class="px-4 py-2.5 rounded-full text-xs font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all shadow-lg shadow-violet-500/20 cursor-pointer"
+            >
+              打印 / 导出 PDF 简历
+            </button>
+          )}
+          <a
+            href={socials.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-4 py-2.5 rounded-full text-xs font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Bio Paragraphs -->
+      <div class="mt-6 pt-6 border-t border-[var(--border-subtle)] space-y-3 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
+        {about.bioParagraphs.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+          <div class="text-[11px] font-mono text-[var(--text-muted)]">编程起点</div>
+          <div class="font-serif text-xl font-bold text-sky-400 mt-0.5">{SITE_PROFILE.stats.codingStart}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+          <div class="text-[11px] font-mono text-[var(--text-muted)]">收录项目</div>
+          <div class="font-serif text-xl font-bold text-emerald-400 mt-0.5">{PROJECTS.length} 个</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+          <div class="text-[11px] font-mono text-[var(--text-muted)]">站内笔记</div>
+          <div class="font-serif text-xl font-bold text-violet-400 mt-0.5">{notesCount} 篇</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+          <div class="text-[11px] font-mono text-[var(--text-muted)]">当前坐标</div>
+          <div class="font-serif text-xl font-bold text-amber-400 mt-0.5">西安</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Education & Lab Experience -->
+    <section class="bento-card p-6 sm:p-8 space-y-4 specular-edge reveal">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent)]">EDUCATION &amp; LAB</span>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-1">
+            教育背景与实验室经历
+          </h2>
+        </div>
+        <span class="text-xs font-mono px-3 py-1 rounded-full bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+          {about.education.location}
+        </span>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-[var(--text-primary)]">
+            {about.education.school}
+          </h3>
+          <span class="text-xs font-mono text-[var(--accent)]">{about.education.role}</span>
+        </div>
+        <ul class="space-y-2 text-sm text-[var(--text-secondary)]">
+          {about.education.highlights.map((item) => (
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--accent)] mt-0.5">▹</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Skills Matrix -->
+    <section class="bento-card p-6 sm:p-8 space-y-5 specular-edge reveal">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent)]">SKILLS MATRIX</span>
+        <h2 class="font-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-1">
+          技术栈与能力拼图
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {about.skillGroups.map((group) => (
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style={`background-color: ${group.color};`} />
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">{group.title}</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {group.items.map((skill) => (
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Selected Representative Projects -->
+    <section class="bento-card p-6 sm:p-8 space-y-5 specular-edge reveal">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent)]">SELECTED WORKS</span>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-1">
+            代表项目经历
+          </h2>
+        </div>
+        <a href={withBase('/projects')} class="text-xs font-mono text-[var(--accent)] hover:underline">
+          查看全部 {PROJECTS.length} 个项目 →
+        </a>
+      </div>
+
+      <div class="space-y-4">
+        {featuredProjects.map((project) => (
+          <a
+            href={withBase(`/projects#${project.id}`)}
+            class="group block p-5 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)] hover:border-[var(--accent)] transition-all"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                {project.name}
+              </h3>
+              <span class="text-xs font-mono text-[var(--text-muted)]">{project.period}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              {project.description}
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              {project.techStack.map((tech) => (
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--bg-card)] text-[var(--text-muted)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Contact & Collaboration -->
+    <section id="contact" class="bento-card p-6 sm:p-8 space-y-4 specular-edge reveal scroll-mt-24">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent)]">GET IN TOUCH</span>
+        <h2 class="font-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-1">
+          联系与交流
+        </h2>
+        <p class="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+          欢迎交流 iOS 开发、技术笔记纠错、互换友链，或提供 iOS 客户端实习内推与合作机会。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        {contact.email && (
+          <>
+            <a
+              href={`mailto:${contact.email}`}
+              class="px-4 py-2 rounded-full text-xs font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all"
+            >
+              发送邮件：{contact.email}
+            </a>
+            <button
+              type="button"
+              id="copy-email-btn"
+              data-email={contact.email}
+              class="px-4 py-2 rounded-full text-xs font-mono bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer"
+            >
+              复制邮箱
+            </button>
+          </>
+        )}
+        <a
+          href={contact.githubIssuesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2 rounded-full text-xs font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+        >
+          GitHub 留言 / 提 Issue ↗
+        </a>
+        <a
+          href={socials.csdn}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+        >
+          CSDN 博客 ↗
+        </a>
+        <a
+          href={withBase('/rss.xml')}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+        >
+          RSS 订阅 ↗
+        </a>
+      </div>
+    </section>
+  </section>
+
+  <script is:inline>
+    document.getElementById('print-resume-btn')?.addEventListener('click', () => {
+      window.print();
+    });
+
+    const copyBtn = document.getElementById('copy-email-btn');
+    copyBtn?.addEventListener('click', async () => {
+      const email = copyBtn.getAttribute('data-email');
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.textContent = '已复制邮箱 ✓';
+        setTimeout(() => {
+          copyBtn.textContent = '复制邮箱';
+        }, 1800);
+      } catch (_) {}
+    });
+  </script>
+</BaseLayout>

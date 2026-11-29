@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Search, ArrowUpRight, BookOpen, Calendar, Clock } from 'lucide-react';
 import {
-  ARTICLES,
   ARTICLE_CATEGORY_META,
   type ArticleCategory,
+  type ArticleItem,
 } from '../data/articles';
 
 const TABS: { key: 'all' | ArticleCategory; label: string; color?: string }[] = [
@@ -15,9 +15,10 @@ const TABS: { key: 'all' | ArticleCategory; label: string; color?: string }[] = 
 
 interface NotesExplorerProps {
   baseUrl?: string;
+  articles: ArticleItem[];
 }
 
-export default function NotesExplorer({ baseUrl = '/' }: NotesExplorerProps) {
+export default function NotesExplorer({ baseUrl = '/', articles }: NotesExplorerProps) {
   const [activeTab, setActiveTab] = useState<'all' | ArticleCategory>('all');
   const [query, setQuery] = useState('');
 
@@ -29,7 +30,7 @@ export default function NotesExplorer({ baseUrl = '/' }: NotesExplorerProps) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ARTICLES.filter((a) => {
+    return articles.filter((a) => {
       if (activeTab !== 'all' && a.category !== activeTab) return false;
       if (!q) return true;
       return (
@@ -39,7 +40,7 @@ export default function NotesExplorer({ baseUrl = '/' }: NotesExplorerProps) {
         a.categoryLabel.toLowerCase().includes(q)
       );
     });
-  }, [activeTab, query]);
+  }, [activeTab, query, articles]);
 
   return (
     <div className="space-y-8">
@@ -47,7 +48,7 @@ export default function NotesExplorer({ baseUrl = '/' }: NotesExplorerProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {(['c-lang', 'oc-ios', 'python'] as ArticleCategory[]).map((catKey) => {
           const meta = ARTICLE_CATEGORY_META[catKey];
-          const count = ARTICLES.filter((a) => a.category === catKey).length;
+          const count = articles.filter((a) => a.category === catKey).length;
           const isSelected = activeTab === catKey;
           return (
             <button
@@ -82,8 +83,8 @@ export default function NotesExplorer({ baseUrl = '/' }: NotesExplorerProps) {
             const active = activeTab === tab.key;
             const count =
               tab.key === 'all'
-                ? ARTICLES.length
-                : ARTICLES.filter((a) => a.category === tab.key).length;
+                ? articles.length
+                : articles.filter((a) => a.category === tab.key).length;
             return (
               <button
                 key={tab.key}

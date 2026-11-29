@@ -1,18 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ArrowUpRight, BookOpen, Mouse } from 'lucide-react';
-import { ARTICLES, ARTICLE_CATEGORY_META, type ArticleItem } from '../data/articles';
+import { ARTICLE_CATEGORY_META, type ArticleItem } from '../data/articles';
 
 interface ArticleCardDeckProps {
   baseUrl?: string;
+  articles: ArticleItem[];
 }
 
 // Identical physical dimensions for EVERY card (prev / current / next)
 const CARD_WIDTH = 258;
 const CARD_HEIGHT = 296;
 
-export default function ArticleCardDeck({ baseUrl = '/' }: ArticleCardDeckProps) {
-  const featured = ARTICLES.filter((a) => a.featured);
-  const deck = featured.length >= 5 ? featured : ARTICLES.slice(0, 9);
+export default function ArticleCardDeck({ baseUrl = '/', articles }: ArticleCardDeckProps) {
+  const featured = articles.filter((a) => a.featured);
+  const deck = featured.length >= 5 ? featured : articles.slice(0, 9);
   const total = deck.length;
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -191,7 +192,7 @@ export default function ArticleCardDeck({ baseUrl = '/' }: ArticleCardDeckProps)
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium liquid-glass hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all self-start sm:self-auto"
         >
           <BookOpen className="w-3.5 h-3.5" />
-          浏览全部 {ARTICLES.length} 篇站内笔记
+          浏览全部 {articles.length} 篇站内笔记
           <ArrowUpRight className="w-3.5 h-3.5" />
         </a>
       </div>

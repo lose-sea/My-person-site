@@ -1,33 +1,28 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GiscusComments from '../../components/GiscusComments.astro';
 import { SITE_PROFILE } from '../../data/profile';
-import { ARTICLE_CATEGORY_META, ARTICLES } from '../../data/articles';
+import { ARTICLE_CATEGORY_META } from '../../data/articles';
 import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
   const entries = await getCollection('notes');
-  return entries.map((entry) => ({
+  const sorted = [...entries].sort((a, b) => b.data.date.localeCompare(a.data.date));
+  return sorted.map((entry, idx) => ({
     params: { id: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prevEntry: sorted[(idx - 1 + sorted.length) % sorted.length],
+      nextEntry: sorted[(idx + 1) % sorted.length],
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prevEntry, nextEntry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, category, categoryLabel, subTag, date, readTime, summary, csdnUrl } = entry.data;
 const meta = ARTICLE_CATEGORY_META[category];
-
-// Order prev/next following ARTICLES list order
-const orderIndex = ARTICLES.findIndex((a) => a.id === entry.id);
-const prevArticle =
-  orderIndex >= 0
-    ? ARTICLES[(orderIndex - 1 + ARTICLES.length) % ARTICLES.length]
-    : ARTICLES[0];
-const nextArticle =
-  orderIndex >= 0
-    ? ARTICLES[(orderIndex + 1) % ARTICLES.length]
-    : ARTICLES[1];
 
 const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
 const wordCount = (entry.body || '').replace(/\s+/g, '').length;
@@ -124,31 +119,34 @@ const wordCount = (entry.body || '').replace(/\s+/g, '').length;
         <!-- Prev / Next In-Site Navigation -->
         <nav class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="上下篇文章切换">
           <a
-            href={withBase(`/notes/${prevArticle.id}`)}
+            href={withBase(`/notes/${prevEntry.id}`)}
             class="group bento-card bento-card-lift p-5 flex flex-col justify-between gap-2 specular-edge"
           >
             <span class="text-[11px] font-mono text-[var(--text-muted)]">← 上一篇笔记</span>
             <span class="font-serif text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">
-              {prevArticle.title}
+              {prevEntry.data.title}
             </span>
             <span class="text-[11px] font-mono text-[var(--text-muted)]">
-              {prevArticle.categoryLabel} · {prevArticle.date}
+              {prevEntry.data.categoryLabel} · {prevEntry.data.date}
             </span>
           </a>
 
           <a
-            href={withBase(`/notes/${nextArticle.id}`)}
+            href={withBase(`/notes/${nextEntry.id}`)}
             class="group bento-card bento-card-lift p-5 flex flex-col justify-between gap-2 sm:text-right specular-edge"
           >
             <span class="text-[11px] font-mono text-[var(--text-muted)]">下一篇笔记 →</span>
             <span class="font-serif text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">
-              {nextArticle.title}
+              {nextEntry.data.title}
             </span>
             <span class="text-[11px] font-mono text-[var(--text-muted)]">
-              {nextArticle.categoryLabel} · {nextArticle.date}
+              {nextEntry.data.categoryLabel} · {nextEntry.data.date}
             </span>
           </a>
         </nav>
+
+        <!-- Comments / Discussion -->
+        <GiscusComments />
       </div>
 
       <!-- Sticky Table of Contents Sidebar -->
@@ -202,6 +200,82 @@ const wordCount = (entry.body || '').replace(/\s+/g, '').length;
       </aside>
     </div>
   </article>
+
+  <!-- Mobile Floating TOC Button & Drawer -->
+  {tocHeadings.length > 0 && (
+    <div class="lg:hidden">
+      <button
+        type="button"
+        id="mobile-toc-btn"
+        aria-label="展开文章目录"
+        class="fixed bottom-6 right-5 z-40 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-mono font-medium liquid-glass border border-[var(--accent)]/45 text-[var(--text-primary)] shadow-xl cursor-pointer"
+      >
+        <span class="text-[var(--accent)]">☰</span>
+        <span>目录 ({tocHeadings.length})</span>
+      </button>
+
+      <div
+        id="mobile-toc-drawer"
+        class="hidden fixed inset-0 z-[95] bg-black/60 backdrop-blur-sm flex items-end justify-center p-4"
+      >
+        <div
+          id="mobile-toc-panel"
+          class="w-full max-w-lg rounded-3xl liquid-glass border border-[var(--border-strong)] p-5 max-h-[70vh] flex flex-col shadow-2xl"
+        >
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)]">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+              文章目录 · {tocHeadings.length} 节
+            </span>
+            <button
+              type="button"
+              id="mobile-toc-close"
+              class="px-2.5 py-1 rounded-full text-xs font-mono bg-[var(--bg-pill)] text-[var(--text-secondary)] cursor-pointer"
+            >
+              关闭
+            </button>
+          </div>
+          <ul class="space-y-1.5 overflow-y-auto pr-1 text-xs">
+            {tocHeadings.map((h) => (
+              <li style={`padding-left: ${(h.depth - 1) * 12}px;`}>
+                <a
+                  href={`#${h.slug}`}
+                  data-mobile-toc-link={h.slug}
+                  class="block py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <!-- Article Image Lightbox Modal -->
+  <div
+    id="prose-lightbox"
+    class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-md items-center justify-center p-4 cursor-zoom-out"
+    aria-hidden="true"
+  >
+    <button
+      type="button"
+      id="prose-lightbox-close"
+      aria-label="关闭图片预览"
+      class="absolute top-5 right-5 px-3 py-1.5 rounded-full text-xs font-mono bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+    >
+      关闭 (ESC)
+    </button>
+    <figure class="max-w-5xl max-h-[86vh] flex flex-col items-center gap-3">
+      <img
+        id="prose-lightbox-img"
+        src=""
+        alt=""
+        class="max-w-full max-h-[80vh] rounded-2xl border border-white/15 shadow-2xl object-contain"
+      />
+      <figcaption id="prose-lightbox-caption" class="text-xs font-mono text-white/80 text-center"></figcaption>
+    </figure>
+  </div>
 
   <script is:inline>
     (function () {
@@ -261,6 +335,58 @@ const wordCount = (entry.body || '').replace(/\s+/g, '').length;
         );
         headingEls.forEach((el) => io.observe(el));
       }
+
+      // Mobile TOC drawer
+      const mobileTocBtn = document.getElementById('mobile-toc-btn');
+      const mobileTocDrawer = document.getElementById('mobile-toc-drawer');
+      const mobileTocClose = document.getElementById('mobile-toc-close');
+      const closeMobileToc = () => mobileTocDrawer?.classList.add('hidden');
+      mobileTocBtn?.addEventListener('click', () => mobileTocDrawer?.classList.remove('hidden'));
+      mobileTocClose?.addEventListener('click', closeMobileToc);
+      mobileTocDrawer?.addEventListener('click', (e) => {
+        if (e.target === mobileTocDrawer) closeMobileToc();
+      });
+      document.querySelectorAll('[data-mobile-toc-link]').forEach((a) => {
+        a.addEventListener('click', closeMobileToc);
+      });
+
+      // Article image Lightbox
+      const lightbox = document.getElementById('prose-lightbox');
+      const lightboxImg = document.getElementById('prose-lightbox-img');
+      const lightboxCap = document.getElementById('prose-lightbox-caption');
+      const closeLightbox = () => {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        lightbox.setAttribute('aria-hidden', 'true');
+      };
+
+      document.querySelectorAll('.article-prose img').forEach((img) => {
+        img.style.cursor = 'zoom-in';
+        img.setAttribute('title', '点击放大查看');
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.setAttribute('src', img.getAttribute('src') || '');
+          const alt = img.getAttribute('alt') || '';
+          lightboxImg.setAttribute('alt', alt);
+          if (lightboxCap) lightboxCap.textContent = alt;
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+          lightbox.setAttribute('aria-hidden', 'false');
+        });
+      });
+
+      lightbox?.addEventListener('click', closeLightbox);
+      document.getElementById('prose-lightbox-close')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeMobileToc();
+        }
+      });
     })();
   </script>
 </BaseLayout>

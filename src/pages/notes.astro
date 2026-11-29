@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NotesExplorer from '../components/NotesExplorer.tsx';
 import { SITE_PROFILE } from '../data/profile';
+import { getAllNotes } from '../utils/notes';
+
+const allNotes = await getAllNotes();
 ---
 
 <BaseLayout
@@ -45,6 +48,6 @@ import { SITE_PROFILE } from '../data/profile';
       </div>
     </div>
 
-    <NotesExplorer client:load baseUrl={import.meta.env.BASE_URL} />
+    <NotesExplorer client:load baseUrl={import.meta.env.BASE_URL} articles={allNotes} />
   </section>
 </BaseLayout>

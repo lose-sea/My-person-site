@@ -7,6 +7,7 @@ import QuickSearch from '../components/QuickSearch.tsx';
 import { SITE_PROFILE } from '../data/profile';
 import { ANIME_WALLPAPERS } from '../data/life';
 import { withBase } from '../utils/paths';
+import { getAllNotes } from '../utils/notes';
 
 interface Props {
   title?: string;
@@ -59,6 +60,8 @@ const jsonLd =
         image: SITE_PROFILE.avatarUrl,
         sameAs: [SITE_PROFILE.socials.github, SITE_PROFILE.socials.csdn],
       };
+
+const allNotes = await getAllNotes();
 
 const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
   ...w,
@@ -152,7 +155,7 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
     <Navbar currentPath={currentPath} wallpapers={wallpaperUrls} />
 
     <!-- Quick Search Modal (Cmd/Ctrl + K) -->
-    <QuickSearch client:load baseUrl={import.meta.env.BASE_URL} />
+    <QuickSearch client:load baseUrl={import.meta.env.BASE_URL} articles={allNotes} />
 
     <!-- Main Content -->
     <main class="relative z-10 min-h-[75vh]">

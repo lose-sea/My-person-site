@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, ArrowUpRight, Compass, FolderGit2, BookOpen, Sparkles } from 'lucide-react';
 import { ROADMAP_STAGES } from '../data/roadmap';
 import { PROJECTS } from '../data/projects';
-import { ARTICLES } from '../data/articles';
+import type { ArticleItem } from '../data/articles';
 import { FRIEND_LINKS } from '../data/links';
 
 interface QuickSearchProps {
   baseUrl?: string;
+  articles?: ArticleItem[];
 }
 
 interface SearchHit {
@@ -19,7 +20,7 @@ interface SearchHit {
   external?: boolean;
 }
 
-export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
+export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -85,7 +86,7 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
       url: resolveUrl(`/projects#${p.id}`),
     }));
 
-    const articleHits: SearchHit[] = ARTICLES.map((a) => ({
+    const articleHits: SearchHit[] = articles.map((a) => ({
       id: `ar-${a.id}`,
       type: 'article',
       typeLabel: a.categoryLabel,
@@ -105,7 +106,7 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
     }));
 
     return [...projectHits, ...roadmapHits, ...articleHits, ...linkHits];
-  }, [baseUrl]);
+  }, [baseUrl, articles]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
