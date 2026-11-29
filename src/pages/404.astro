@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_PROFILE } from '../data/profile';
+import { withBase } from '../utils/paths';
+---
+
+<BaseLayout
+  title={`404 · 页面迷失在星海中 · ${SITE_PROFILE.brand}`}
+  description="你访问的页面可能已迁移或不存在，可以返回首页或使用站内搜索继续探索。"
+  currentPath="/404"
+  noIndex={true}
+>
+  <section class="min-h-[78vh] flex items-center justify-center px-4 sm:px-6 pt-28 pb-16">
+    <div class="max-w-xl w-full bento-card p-8 sm:p-12 text-center space-y-6 specular-edge">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-mono text-[var(--accent)]">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>SIGNAL LOST · HTTP 404</span>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-mono text-6xl sm:text-7xl font-bold tracking-tight hero-script-gradient select-none">
+          404
+        </p>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
+          这颗坐标点暂时不在星图里
+        </h1>
+        <p class="text-sm text-[var(--text-secondary)] leading-relaxed max-w-md mx-auto">
+          你访问的链接可能已调整路径或尚未建设。可以回到首页实验室，或直接按下 <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-pill)] border border-[var(--border-subtle)] font-mono text-xs">⌘K</kbd> 搜索你想找的笔记与项目。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          href={withBase('/')}
+          class="px-5 py-2.5 rounded-full text-sm font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all shadow-lg shadow-violet-500/25"
+        >
+          ← 返回首页实验室
+        </a>
+        <a
+          href={withBase('/notes')}
+          class="px-4 py-2.5 rounded-full text-sm font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+        >
+          浏览精选笔记
+        </a>
+        <a
+          href={withBase('/projects')}
+          class="px-4 py-2.5 rounded-full text-sm font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+        >
+          项目展厅
+        </a>
+        <button
+          type="button"
+          id="not-found-search-btn"
+          class="px-4 py-2.5 rounded-full text-sm font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all cursor-pointer"
+        >
+          站内搜索 ⌘K
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.getElementById('not-found-search-btn')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('lose-sea:open-search'));
+    });
+  </script>
+</BaseLayout>

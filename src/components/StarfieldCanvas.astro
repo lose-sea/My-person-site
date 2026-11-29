@@ -40,7 +40,29 @@
       }));
     }
 
-    function draw() {
+    function shouldAnimate() {
+      if (prefersReduced || document.hidden) return false;
+      const atmosphere = document.documentElement.getAttribute('data-atmosphere') || 'anime';
+      return atmosphere !== 'anime';
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (rafId !== null) return;
+      if (shouldAnimate()) {
+        rafId = requestAnimationFrame(draw);
+      } else {
+        drawFrame();
+      }
+    }
+
+    function drawFrame() {
       const theme = document.documentElement.getAttribute('data-theme') || 'dark';
       const isDark = theme === 'dark';
 
@@ -105,13 +127,27 @@
           ctx.stroke();
         }
       }
+    }
 
-      if (!prefersReduced) {
-        rafId = requestAnimationFrame(draw);
+    function draw() {
+      rafId = null;
+      if (!shouldAnimate()) return;
+      drawFrame();
+      rafId = requestAnimationFrame(draw);
+    }
+
+    function syncLoop() {
+      if (shouldAnimate()) {
+        startLoop();
+      } else {
+        stopLoop();
       }
     }
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', () => {
+      resize();
+      if (!shouldAnimate()) drawFrame();
+    });
     window.addEventListener('mousemove', (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
@@ -120,13 +156,13 @@
       pointer.x = -9999;
       pointer.y = -9999;
     });
+    document.addEventListener('visibilitychange', syncLoop);
+    window.addEventListener('lose-sea:atmosphere-change', syncLoop);
+    window.addEventListener('lose-sea:theme-change', () => {
+      if (!shouldAnimate()) drawFrame();
+    });
 
     resize();
-    draw();
-
-    // Redraw immediately when theme flips if reduced motion is active
-    window.addEventListener('lose-sea:theme-change', () => {
-      if (prefersReduced) draw();
-    });
+    startLoop();
   })();
 </script>

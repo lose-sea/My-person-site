@@ -22,7 +22,9 @@ interface SearchHit {
 export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   const resolveUrl = (path: string) => {
     if (/^https?:\/\//i.test(path)) return path;
@@ -52,11 +54,17 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
 
   useEffect(() => {
     if (open) {
+      setActiveIndex(0);
       setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
+      setActiveIndex(0);
     }
   }, [open]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
 
   const allItems = useMemo<SearchHit[]>(() => {
     const roadmapHits: SearchHit[] = ROADMAP_STAGES.map((s) => ({
@@ -112,6 +120,31 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
       .slice(0, 14);
   }, [query, allItems]);
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (results.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = (activeIndex + 1) % results.length;
+      setActiveIndex(next);
+      itemRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = (activeIndex - 1 + results.length) % results.length;
+      setActiveIndex(prev);
+      itemRefs.current[prev]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = results[activeIndex] ?? results[0];
+      if (!target) return;
+      setOpen(false);
+      if (target.external) {
+        window.open(target.url, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = target.url;
+      }
+    }
+  };
+
   if (!open) return null;
 
   const iconFor = (type: SearchHit['type']) => {
@@ -143,6 +176,7 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="搜索学习路线、iOS 项目、C / OC / Python 笔记或友链..."
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
@@ -162,38 +196,59 @@ export default function QuickSearch({ baseUrl = '/' }: QuickSearchProps) {
               没有找到与 “{query}” 匹配的内容，试试搜索 <span className="text-[var(--accent)]">MyMusic</span>、<span className="text-[var(--accent)]">抽屉视图</span> 或 <span className="text-[var(--accent)]">链表</span>
             </div>
           ) : (
-            results.map((hit) => (
-              <a
-                key={hit.id}
-                href={hit.url}
-                target={hit.external ? '_blank' : undefined}
-                rel={hit.external ? 'noopener noreferrer' : undefined}
-                onClick={() => setOpen(false)}
-                className="flex items-start gap-3 p-3 rounded-xl hover:bg-[var(--bg-pill)] transition-colors group"
-              >
-                <div className="mt-0.5 p-1.5 rounded-lg bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
-                  {iconFor(hit.type)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
-                      {hit.title}
-                    </span>
-                    <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-pill)] text-[var(--text-muted)]">
-                      {hit.typeLabel}
-                    </span>
+            results.map((hit, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <a
+                  key={hit.id}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el;
+                  }}
+                  href={hit.url}
+                  target={hit.external ? '_blank' : undefined}
+                  rel={hit.external ? 'noopener noreferrer' : undefined}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-start gap-3 p-3 rounded-xl transition-colors group ${
+                    isActive
+                      ? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/35'
+                      : 'hover:bg-[var(--bg-pill)]'
+                  }`}
+                >
+                  <div className="mt-0.5 p-1.5 rounded-lg bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+                    {iconFor(hit.type)}
                   </div>
-                  <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{hit.subtitle}</p>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
-              </a>
-            ))
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-sm font-medium transition-colors truncate ${
+                          isActive
+                            ? 'text-[var(--accent)]'
+                            : 'text-[var(--text-primary)] group-hover:text-[var(--accent)]'
+                        }`}
+                      >
+                        {hit.title}
+                      </span>
+                      <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-pill)] text-[var(--text-muted)]">
+                        {hit.typeLabel}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{hit.subtitle}</p>
+                  </div>
+                  <ArrowUpRight
+                    className={`w-4 h-4 text-[var(--text-muted)] transition-opacity shrink-0 mt-1 ${
+                      isActive ? 'opacity-100 text-[var(--accent)]' : 'opacity-0 group-hover:opacity-100'
+                    }`}
+                  />
+                </a>
+              );
+            })
           )}
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
           <span>支持搜索 C 语言 / OC / iOS / Python / 项目</span>
-          <span>ESC 关闭</span>
+          <span>↑↓ 选择 · ↵ 打开 · ESC 关闭</span>
         </div>
       </div>
     </div>

@@ -37,6 +37,8 @@ const wordCount = (entry.body || '').replace(/\s+/g, '').length;
   title={`${title} · ${SITE_PROFILE.brand}`}
   description={summary}
   currentPath="/notes"
+  ogType="article"
+  publishedTime={`${date}T00:00:00+08:00`}
 >
   <!-- Top Reading Progress Bar -->
   <div class="fixed top-0 inset-x-0 z-[60] h-[3px] bg-transparent pointer-events-none">
