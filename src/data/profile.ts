@@ -44,8 +44,9 @@ export const SITE_PROFILE = {
     iosDemoRepo: 'https://github.com/lose-sea/iOS_Demo',
   },
   contact: {
-    // 填写你的公开邮箱后，关于页会自动开启一键复制与 mailto 按钮
-    email: '',
+    // 公开联系邮箱与 QQ
+    email: '2031938936@qq.com',
+    qq: '2031938936',
     // 如将 PDF 简历放到 public/resume.pdf，改为 '/resume.pdf' 即可直接下载
     resumePdfUrl: '',
     githubIssuesUrl: 'https://github.com/lose-sea/My-person-site/issues/new',

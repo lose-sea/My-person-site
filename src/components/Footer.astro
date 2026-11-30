@@ -119,6 +119,12 @@ import { withBase } from '../utils/paths';
               留言板 →
             </a>
             <a
+              href={`mailto:${SITE_PROFILE.contact.email}`}
+              class="px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+            >
+              Email ↗
+            </a>
+            <a
               href={withBase('/rss.xml')}
               target="_blank"
               rel="noopener noreferrer"
