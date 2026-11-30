@@ -230,7 +230,7 @@ export default function DanmakuGuestbook() {
 
         {/* Floating Tracks Canvas */}
         <div
-          className={`danmaku-stage relative h-[280px] sm:h-[310px] overflow-hidden select-none ${
+          className={`danmaku-stage relative h-[230px] sm:h-[260px] overflow-hidden select-none ${
             paused ? 'danmaku-paused' : ''
           }`}
           aria-label="留言弹幕墙"
@@ -299,121 +299,100 @@ export default function DanmakuGuestbook() {
             })
           )}
         </div>
-      </div>
 
-      {/* 2. Launch New Danmaku Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="bento-card p-6 sm:p-8 space-y-5 specular-edge"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--accent)]">
-              LAUNCH DANMAKU
-            </span>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-0.5">
-              发射一条站内留言弹幕
-            </h2>
-          </div>
-          <span className="text-xs font-mono text-[var(--text-muted)]">
-            {content.length} / 80 字
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-4">
-            <label htmlFor="danmaku-author" className="block text-[11px] font-mono text-[var(--text-muted)] mb-1.5">
-              你的昵称（可选）
-            </label>
+        {/* Integrated Danmaku Input Bar (visible immediately under stage) */}
+        <form
+          onSubmit={handleSubmit}
+          className="p-4 sm:p-5 border-t border-[var(--border-subtle)] bg-[var(--bg-pill)] space-y-3.5"
+        >
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <input
               id="danmaku-author"
               type="text"
               maxLength={20}
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              placeholder="例如：匿名星海旅人"
-              className="w-full px-4 py-2.5 rounded-2xl text-sm bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+              placeholder="昵称（可选）"
+              aria-label="你的昵称"
+              className="sm:w-44 px-3.5 py-2.5 rounded-xl text-sm bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
             />
-          </div>
-
-          <div className="sm:col-span-8">
-            <label htmlFor="danmaku-content" className="block text-[11px] font-mono text-[var(--text-muted)] mb-1.5">
-              留言内容（回车直接发射）
-            </label>
-            <div className="flex gap-2">
+            <div className="flex flex-1 min-w-0 gap-2">
               <input
                 id="danmaku-content"
                 type="text"
                 maxLength={80}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="说点什么吧：路过打卡、交流 iOS、夸夸壁纸或留个祝福..."
-                className="flex-1 min-w-0 px-4 py-2.5 rounded-2xl text-sm bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+                placeholder="在这里输入留言，回车或点击发射，立刻从右向左飘过..."
+                aria-label="留言内容"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all shadow-lg shadow-violet-500/25 shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[var(--accent)] text-white hover:brightness-110 transition-all shadow-lg shadow-violet-500/25 shrink-0 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>发射</span>
+                <span>发射弹幕</span>
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Tag & Color Pickers */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-mono text-[var(--text-muted)] mr-1">标签：</span>
-            {TAG_OPTIONS.map((tag) => {
-              const active = selectedTag === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSelectedTag(tag)}
-                  className={`px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/40 font-medium'
-                      : 'bg-[var(--bg-pill)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  # {tag}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-mono text-[var(--text-muted)] mr-0.5">标签：</span>
+              {TAG_OPTIONS.map((tag) => {
+                const active = selectedTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setSelectedTag(tag)}
+                    className={`px-2.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/40 font-medium'
+                        : 'bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    # {tag}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">光色：</span>
+              {COLOR_OPTIONS.map((c) => {
+                const active = selectedColor === c.value;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedColor(c.value)}
+                    title={c.label}
+                    aria-label={`选择弹幕颜色：${c.label}`}
+                    className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
+                      active ? 'scale-125 ring-2 ring-white/80' : 'opacity-75 hover:opacity-100'
+                    }`}
+                    style={{ backgroundColor: c.value }}
+                  />
+                );
+              })}
+              <span className="text-[11px] font-mono text-[var(--text-muted)] ml-1">
+                {content.length}/80
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-[var(--text-muted)]">弹幕光色：</span>
-            {COLOR_OPTIONS.map((c) => {
-              const active = selectedColor === c.value;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSelectedColor(c.value)}
-                  title={c.label}
-                  aria-label={`选择弹幕颜色：${c.label}`}
-                  className={`w-5 h-5 rounded-full transition-transform cursor-pointer ${
-                    active ? 'scale-125 ring-2 ring-white/80' : 'opacity-75 hover:opacity-100'
-                  }`}
-                  style={{ backgroundColor: c.value }}
-                />
-              );
-            })}
-          </div>
-        </div>
+          {toast && (
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-400/30">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{toast}</span>
+            </div>
+          )}
+        </form>
+      </div>
 
-        {toast && (
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-400/30">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{toast}</span>
-          </div>
-        )}
-      </form>
-
-      {/* 3. Static Message Cards Wall */}
+      {/* 2. Static Message Cards Wall */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>

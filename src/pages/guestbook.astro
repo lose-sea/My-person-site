@@ -11,37 +11,32 @@ import { withBase } from '../utils/paths';
   description="在 lose_sea 的个人网站发射站内留言弹幕，看着你的问候从右向左飘过星海"
   currentPath="/guestbook"
 >
-  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-8">
-    <header class="space-y-3 reveal">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-mono text-[var(--accent)]">
-        <span>DANMAKU GUESTBOOK</span>
-        <span class="opacity-40">·</span>
-        <span>站内弹幕留言墙</span>
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-mono text-[var(--accent)]">
+          <span>DANMAKU GUESTBOOK</span>
+          <span class="opacity-40">·</span>
+          <span>站内弹幕留言墙</span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight">
+          星海弹幕留言板
+        </h1>
       </div>
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="space-y-2">
-          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-[var(--text-primary)] leading-tight">
-            星海弹幕留言板
-          </h1>
-          <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-            写下一句话、挑一种光色，点击发射——你的留言会立刻化作液态玻璃弹幕从右侧飘过屏幕。悬停任意一条弹幕可暂停细看。
-          </p>
-        </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <a
-            href={withBase('/links')}
-            class="px-4 py-2 rounded-full text-xs font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
-          >
-            浮光传送门 →
-          </a>
-          <a
-            href={withBase('/about')}
-            class="px-4 py-2 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
-          >
-            关于站长
-          </a>
-        </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href={withBase('/links')}
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+        >
+          浮光传送门 →
+        </a>
+        <a
+          href={withBase('/about')}
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
+        >
+          关于站长
+        </a>
       </div>
     </header>
 
