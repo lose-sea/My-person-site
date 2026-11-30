@@ -20,7 +20,7 @@ export const SITE_PROFILE = {
   heroIntro:
     '大一从 C 语言敲下第一行代码起步，加入学校移动应用开发实验室，在 Objective-C、UIKit、Swift 与 Python 的交汇处持续探索。这里是我的学习路线图、项目展厅，也是安放日常灵感的数字自留地。',
   sidePoetry: '在终端写下第一行代码，也在星海里雕琢每一帧界面',
-  avatarUrl: 'https://avatars.githubusercontent.com/u/238879830?v=4',
+  avatarUrl: '/images/avatar.jpg',
   location: {
     city: "Xi'an, China",
     cityCn: '中国 · 陕西西安',

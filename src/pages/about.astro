@@ -23,7 +23,7 @@ const { about, contact, identity, location, socials } = SITE_PROFILE;
           <div class="relative shrink-0">
             <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden ring-2 ring-[var(--accent)]/50 shadow-xl">
               <img
-                src={SITE_PROFILE.avatarUrl}
+                src={withBase(SITE_PROFILE.avatarUrl)}
                 alt={SITE_PROFILE.displayName}
                 class="w-full h-full object-cover"
               />
@@ -59,7 +59,7 @@ const { about, contact, identity, location, socials } = SITE_PROFILE;
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0 no-print">
           {contact.resumePdfUrl ? (
             <a
               href={withBase(contact.resumePdfUrl)}

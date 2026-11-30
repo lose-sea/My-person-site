@@ -1,11 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-  --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-script: 'Caveat', cursive;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'Source Han Serif SC', 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-script: 'Caveat', 'Snell Roundhand', cursive;
 }
 
 /* =========================================================
@@ -709,4 +708,70 @@ body {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* =========================================================
+   Print Stylesheet (Clean A4 Resume / Article PDF Export)
+   ========================================================= */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #site-navbar,
+  #starfield-canvas,
+  #anime-atmosphere-layer,
+  #mobile-toc-btn,
+  #mobile-toc-drawer,
+  #prose-lightbox,
+  footer,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    min-height: auto !important;
+  }
+
+  main > section,
+  main > article {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .bento-card,
+  .liquid-glass {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  * {
+    color: #111827 !important;
+    text-shadow: none !important;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
 }

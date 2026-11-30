@@ -39,7 +39,7 @@ import { withBase } from '../utils/paths';
         <div class="md:col-span-5 space-y-3">
           <div class="flex items-center gap-3">
             <img
-              src={SITE_PROFILE.avatarUrl}
+              src={withBase(SITE_PROFILE.avatarUrl)}
               alt={SITE_PROFILE.brand}
               class="w-10 h-10 rounded-full object-cover ring-1 ring-white/25"
               loading="lazy"
@@ -111,6 +111,12 @@ import { withBase } from '../utils/paths';
               class="px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 hover:brightness-110 transition-all"
             >
               ✦ 浮光传送门
+            </a>
+            <a
+              href={withBase('/guestbook')}
+              class="px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+            >
+              留言板 →
             </a>
             <a
               href={withBase('/rss.xml')}

@@ -35,6 +35,10 @@ const resolvedOgImage = /^https?:\/\//i.test(ogImage)
   ? ogImage
   : new URL(withBase(ogImage), siteUrl).toString();
 
+const resolvedAvatarUrl = /^https?:\/\//i.test(SITE_PROFILE.avatarUrl)
+  ? SITE_PROFILE.avatarUrl
+  : new URL(withBase(SITE_PROFILE.avatarUrl), siteUrl).toString();
+
 const jsonLd =
   ogType === 'article'
     ? {
@@ -57,7 +61,7 @@ const jsonLd =
         name: SITE_PROFILE.displayName,
         description: SITE_PROFILE.heroIntro,
         url: siteUrl.toString(),
-        image: SITE_PROFILE.avatarUrl,
+        image: resolvedAvatarUrl,
         sameAs: [SITE_PROFILE.socials.github, SITE_PROFILE.socials.csdn],
       };
 
@@ -111,6 +115,13 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking lightweight Latin display & mono fonts (CJK uses crisp system font stack for fast CN loading) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
 
     <!-- Prevent theme/atmosphere flash before paint -->
     <script is:inline>

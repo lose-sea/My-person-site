@@ -167,7 +167,7 @@ export default function BentoLab({ baseUrl = '/' }: BentoLabProps) {
                 <span className="absolute -inset-3 rounded-full bg-sky-400/25 animate-pulse-ring"></span>
                 <div className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-sky-400/70 shadow-lg">
                   <img
-                    src={SITE_PROFILE.avatarUrl}
+                    src={resolveUrl(SITE_PROFILE.avatarUrl)}
                     alt={SITE_PROFILE.displayName}
                     className="w-full h-full object-cover"
                     loading="lazy"

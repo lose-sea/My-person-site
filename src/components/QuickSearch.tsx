@@ -12,18 +12,30 @@ interface QuickSearchProps {
 
 interface SearchHit {
   id: string;
+  noteId?: string;
   type: 'roadmap' | 'project' | 'article' | 'link';
   typeLabel: string;
   title: string;
   subtitle: string;
   url: string;
   external?: boolean;
+  bodyMatch?: boolean;
+}
+
+function buildSnippet(text: string, keyword: string): string {
+  const idx = text.toLowerCase().indexOf(keyword);
+  if (idx < 0) return '';
+  const start = Math.max(0, idx - 28);
+  const end = Math.min(text.length, idx + keyword.length + 52);
+  return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
 }
 
 export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [bodyMap, setBodyMap] = useState<Record<string, string>>({});
+  const indexLoadedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
@@ -57,6 +69,22 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
     if (open) {
       setActiveIndex(0);
       setTimeout(() => inputRef.current?.focus(), 40);
+      if (!indexLoadedRef.current) {
+        indexLoadedRef.current = true;
+        fetch(resolveUrl('/search-index.json'))
+          .then((res) => (res.ok ? res.json() : []))
+          .then((rows: { id: string; body: string }[]) => {
+            if (!Array.isArray(rows)) return;
+            const map: Record<string, string> = {};
+            for (const row of rows) {
+              if (row && row.id && row.body) map[row.id] = row.body;
+            }
+            setBodyMap(map);
+          })
+          .catch(() => {
+            indexLoadedRef.current = false;
+          });
+      }
     } else {
       setQuery('');
       setActiveIndex(0);
@@ -88,6 +116,7 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
 
     const articleHits: SearchHit[] = articles.map((a) => ({
       id: `ar-${a.id}`,
+      noteId: a.id,
       type: 'article',
       typeLabel: a.categoryLabel,
       title: a.title,
@@ -111,15 +140,29 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return allItems.slice(0, 8);
-    return allItems
-      .filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.subtitle.toLowerCase().includes(q) ||
-          item.typeLabel.toLowerCase().includes(q)
-      )
-      .slice(0, 14);
-  }, [query, allItems]);
+    const matched: SearchHit[] = [];
+    for (const item of allItems) {
+      const metaMatch =
+        item.title.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q) ||
+        item.typeLabel.toLowerCase().includes(q);
+      if (metaMatch) {
+        matched.push(item);
+        continue;
+      }
+      if (item.noteId && bodyMap[item.noteId]) {
+        const snippet = buildSnippet(bodyMap[item.noteId], q);
+        if (snippet) {
+          matched.push({
+            ...item,
+            subtitle: snippet,
+            bodyMatch: true,
+          });
+        }
+      }
+    }
+    return matched.slice(0, 14);
+  }, [query, allItems, bodyMap]);
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (results.length === 0) return;
@@ -231,7 +274,7 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
                         {hit.title}
                       </span>
                       <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-pill)] text-[var(--text-muted)]">
-                        {hit.typeLabel}
+                        {hit.bodyMatch ? `${hit.typeLabel} · 正文` : hit.typeLabel}
                       </span>
                     </div>
                     <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{hit.subtitle}</p>
@@ -248,7 +291,7 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
-          <span>支持搜索 C 语言 / OC / iOS / Python / 项目</span>
+          <span>支持标题、摘要与 29 篇笔记正文全文检索</span>
           <span>↑↓ 选择 · ↵ 打开 · ESC 关闭</span>
         </div>
       </div>
