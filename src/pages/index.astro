@@ -73,7 +73,7 @@ const activeStage = ROADMAP_STAGES.find((s) => s.status === 'in-progress') ?? RO
             id="hero-anime-toggle"
             class="px-4 py-2.5 rounded-full text-xs font-mono bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all cursor-pointer"
           >
-            🌊 切换深海 / 星轨 / 动漫
+            🐋 切换深海 / ⛵ 海面夕阳
           </button>
         </div>
 
@@ -216,9 +216,8 @@ const activeStage = ROADMAP_STAGES.find((s) => s.status === 'in-progress') ?? RO
   <script is:inline>
     document.getElementById('hero-anime-toggle')?.addEventListener('click', () => {
       const html = document.documentElement;
-      const order = ['ocean', 'lab', 'anime'];
       const cur = html.getAttribute('data-atmosphere') || 'ocean';
-      const next = order[(order.indexOf(cur) + 1) % order.length];
+      const next = cur === 'ocean' ? 'sunset' : 'ocean';
       html.setAttribute('data-atmosphere', next);
       try {
         localStorage.setItem('lose-sea-atmosphere-v3', next);

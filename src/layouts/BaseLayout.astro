@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import StarfieldCanvas from '../components/StarfieldCanvas.astro';
 import OceanAbyssCanvas from '../components/OceanAbyssCanvas.astro';
+import SunsetSeaCanvas from '../components/SunsetSeaCanvas.astro';
 import QuickSearch from '../components/QuickSearch.tsx';
 import { SITE_PROFILE } from '../data/profile';
 import { ANIME_WALLPAPERS } from '../data/life';
@@ -141,8 +142,11 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
     <!-- Layer 1a: Deep Starry Lab Canvas (active in 'lab' mode) -->
     <StarfieldCanvas />
 
-    <!-- Layer 1b: lose_sea Bioluminescent Abyss Canvas (default 'ocean' mode) -->
+    <!-- Layer 1b: lose_sea Bioluminescent Deep Sea Canvas ('ocean' mode) -->
     <OceanAbyssCanvas />
+
+    <!-- Layer 1c: Golden Sunset Sea & Sailboat Canvas ('sunset' mode) -->
+    <SunsetSeaCanvas />
 
     <!-- Layer 2: Anime Wallpaper Slideshow (optional 'anime' mode) -->
     <div id="anime-atmosphere-layer" class="fixed inset-0 z-[1] pointer-events-none transition-opacity duration-700 opacity-0">
