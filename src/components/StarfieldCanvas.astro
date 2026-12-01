@@ -42,8 +42,8 @@
 
     function shouldAnimate() {
       if (prefersReduced || document.hidden) return false;
-      const atmosphere = document.documentElement.getAttribute('data-atmosphere') || 'anime';
-      return atmosphere !== 'anime';
+      const atmosphere = document.documentElement.getAttribute('data-atmosphere') || 'ocean';
+      return atmosphere === 'lab';
     }
 
     function stopLoop() {

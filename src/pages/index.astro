@@ -73,7 +73,7 @@ const activeStage = ROADMAP_STAGES.find((s) => s.status === 'in-progress') ?? RO
             id="hero-anime-toggle"
             class="px-4 py-2.5 rounded-full text-xs font-mono bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all cursor-pointer"
           >
-            ✦ 切换星轨 / 动漫壁纸
+            🌊 切换深海 / 星轨 / 动漫
           </button>
         </div>
 
@@ -216,21 +216,14 @@ const activeStage = ROADMAP_STAGES.find((s) => s.status === 'in-progress') ?? RO
   <script is:inline>
     document.getElementById('hero-anime-toggle')?.addEventListener('click', () => {
       const html = document.documentElement;
-      const next = html.getAttribute('data-atmosphere') === 'anime' ? 'lab' : 'anime';
+      const order = ['ocean', 'lab', 'anime'];
+      const cur = html.getAttribute('data-atmosphere') || 'ocean';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
       html.setAttribute('data-atmosphere', next);
       try {
-        localStorage.setItem('lose-sea-atmosphere-v2', next);
+        localStorage.setItem('lose-sea-atmosphere-v3', next);
       } catch (_) {}
       window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
-      const label = document.getElementById('atmosphere-label');
-      const dot = document.getElementById('atmosphere-indicator');
-      if (label) label.textContent = next === 'anime' ? '动漫壁纸' : '星轨';
-      if (dot) {
-        dot.className =
-          next === 'anime'
-            ? 'w-2 h-2 rounded-full bg-emerald-400'
-            : 'w-2 h-2 rounded-full bg-violet-400';
-      }
     });
   </script>
 </BaseLayout>

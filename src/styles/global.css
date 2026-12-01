@@ -59,6 +59,33 @@
   color-scheme: light;
 }
 
+/* Atmosphere mode: Bioluminescent Ocean (lose_sea signature default) */
+[data-atmosphere="ocean"][data-theme="dark"] {
+  --bg-canvas: #020814;
+  --bg-card: rgba(7, 21, 38, 0.62);
+  --bg-card-hover: rgba(10, 30, 52, 0.78);
+  --glass-bg: rgba(6, 20, 38, 0.54);
+  --border-subtle: rgba(56, 189, 248, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.28);
+  --accent: #38bdf8;
+  --accent-2: #2dd4bf;
+  --accent-3: #818cf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+}
+
+[data-atmosphere="ocean"][data-theme="light"] {
+  --bg-canvas: #eaf6fd;
+  --bg-card: rgba(255, 255, 255, 0.76);
+  --bg-card-hover: rgba(255, 255, 255, 0.94);
+  --glass-bg: rgba(248, 253, 255, 0.68);
+  --border-subtle: rgba(2, 132, 199, 0.14);
+  --border-strong: rgba(2, 132, 199, 0.25);
+  --accent: #0284c7;
+  --accent-2: #0d9488;
+  --accent-3: #4f46e5;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+}
+
 /* Atmosphere mode: Anime Sky enhances liquid glass translucency */
 [data-atmosphere="anime"][data-theme="dark"] {
   --bg-card: rgba(14, 20, 36, 0.52);
@@ -759,6 +786,7 @@ body {
 
   #site-navbar,
   #starfield-canvas,
+  #ocean-abyss-canvas,
   #anime-atmosphere-layer,
   #mobile-toc-btn,
   #mobile-toc-drawer,

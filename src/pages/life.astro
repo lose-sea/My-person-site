@@ -170,7 +170,7 @@ const previewStyles = [
         id="reset-lab-sky-btn"
         class="px-3.5 py-1.5 rounded-full text-xs font-mono bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all self-start sm:self-auto cursor-pointer"
       >
-        切换深空星轨画布
+        切回深海微光画布
       </button>
     </div>
 
@@ -210,27 +210,19 @@ const previewStyles = [
         const id = btn.getAttribute('data-life-wallpaper') || 'auto';
         document.documentElement.setAttribute('data-atmosphere', 'anime');
         try {
-          localStorage.setItem('lose-sea-atmosphere-v2', 'anime');
+          localStorage.setItem('lose-sea-atmosphere-v3', 'anime');
           localStorage.setItem('lose-sea-wallpaper', id);
         } catch (_) {}
         window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
-        const label = document.getElementById('atmosphere-label');
-        const dot = document.getElementById('atmosphere-indicator');
-        if (label) label.textContent = '动漫壁纸';
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
       });
     });
 
     document.getElementById('reset-lab-sky-btn')?.addEventListener('click', () => {
-      document.documentElement.setAttribute('data-atmosphere', 'lab');
+      document.documentElement.setAttribute('data-atmosphere', 'ocean');
       try {
-        localStorage.setItem('lose-sea-atmosphere-v2', 'lab');
+        localStorage.setItem('lose-sea-atmosphere-v3', 'ocean');
       } catch (_) {}
       window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
-      const label = document.getElementById('atmosphere-label');
-      const dot = document.getElementById('atmosphere-indicator');
-      if (label) label.textContent = '星轨';
-      if (dot) dot.className = 'w-2 h-2 rounded-full bg-violet-400';
     });
   </script>
 </BaseLayout>

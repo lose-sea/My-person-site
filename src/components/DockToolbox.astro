@@ -98,7 +98,7 @@ const dockItems = [
           ☾
         </div>
         <span class="text-[11px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
-          切换壁纸
+          切换氛围
         </span>
       </button>
     </div>
@@ -108,20 +108,13 @@ const dockItems = [
 <script is:inline>
   document.getElementById('dock-atmosphere-btn')?.addEventListener('click', () => {
     const html = document.documentElement;
-    const next = html.getAttribute('data-atmosphere') === 'anime' ? 'lab' : 'anime';
+    const order = ['ocean', 'lab', 'anime'];
+    const cur = html.getAttribute('data-atmosphere') || 'ocean';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
     html.setAttribute('data-atmosphere', next);
     try {
-      localStorage.setItem('lose-sea-atmosphere-v2', next);
+      localStorage.setItem('lose-sea-atmosphere-v3', next);
     } catch (_) {}
     window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
-    const label = document.getElementById('atmosphere-label');
-    const dot = document.getElementById('atmosphere-indicator');
-    if (label) label.textContent = next === 'anime' ? '动漫壁纸' : '星轨';
-    if (dot) {
-      dot.className =
-        next === 'anime'
-          ? 'w-2 h-2 rounded-full bg-emerald-400'
-          : 'w-2 h-2 rounded-full bg-violet-400';
-    }
   });
 </script>

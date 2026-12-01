@@ -80,22 +80,4 @@ import { SITE_PROFILE } from '../data/profile';
     });
   </script>
 
-  <!-- Ensure anime wallpaper rotation stays active on the open portal page -->
-  <script is:inline>
-    (function () {
-      const html = document.documentElement;
-      if (html.getAttribute('data-atmosphere') !== 'anime') {
-        html.setAttribute('data-atmosphere', 'anime');
-        try {
-          localStorage.setItem('lose-sea-atmosphere-v2', 'anime');
-          localStorage.setItem('lose-sea-wallpaper', 'auto');
-        } catch (_) {}
-        window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
-        const label = document.getElementById('atmosphere-label');
-        const dot = document.getElementById('atmosphere-indicator');
-        if (label) label.textContent = '动漫壁纸';
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      }
-    })();
-  </script>
 </BaseLayout>
