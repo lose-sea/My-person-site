@@ -865,6 +865,125 @@ body {
   );
 }
 
+/* =========================================================
+   Fancy / Playful Home Collage: Prism Glow, Float & Marquee
+   ========================================================= */
+@keyframes prismSpin {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.fancy-prism-ring {
+  position: relative;
+}
+
+.fancy-prism-ring::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    125deg,
+    var(--accent),
+    var(--accent-2),
+    #f472b6,
+    #fde047,
+    var(--accent)
+  );
+  background-size: 280% 280%;
+  animation: prismSpin 7s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.52;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.fancy-prism-ring:hover::before {
+  opacity: 0.95;
+}
+
+@keyframes floatWaveA {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes floatWaveB {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.fancy-sticker-a {
+  animation: floatWaveA 5.2s ease-in-out infinite;
+}
+
+.fancy-sticker-b {
+  animation: floatWaveB 6.4s ease-in-out infinite;
+}
+
+@keyframes kineticTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kinetic-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: kineticTicker 28s linear infinite;
+  will-change: transform;
+}
+
+.kinetic-ticker-wrap:hover .kinetic-ticker-track {
+  animation-play-state: paused;
+}
+
+.fancy-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 74px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.42), rgba(244, 114, 182, 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  z-index: 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fancy-prism-ring::before,
+  .fancy-sticker-a,
+  .fancy-sticker-b,
+  .kinetic-ticker-track {
+    animation: none;
+  }
+}
+
 [data-theme="light"] .ocean-scrim-deep {
   background: linear-gradient(
     180deg,
