@@ -210,7 +210,7 @@ const previewStyles = [
         const id = btn.getAttribute('data-life-wallpaper') || 'auto';
         document.documentElement.setAttribute('data-atmosphere', 'anime');
         try {
-          localStorage.setItem('lose-sea-atmosphere-v3', 'anime');
+          localStorage.setItem('lose-sea-atmosphere-v4', 'anime');
           localStorage.setItem('lose-sea-wallpaper', id);
         } catch (_) {}
         window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
@@ -218,9 +218,9 @@ const previewStyles = [
     });
 
     document.getElementById('reset-lab-sky-btn')?.addEventListener('click', () => {
-      document.documentElement.setAttribute('data-atmosphere', 'ocean');
+      document.documentElement.setAttribute('data-atmosphere', 'sunset');
       try {
-        localStorage.setItem('lose-sea-atmosphere-v3', 'ocean');
+        localStorage.setItem('lose-sea-atmosphere-v4', 'sunset');
       } catch (_) {}
       window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
     });

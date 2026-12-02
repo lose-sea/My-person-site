@@ -795,6 +795,86 @@ body {
 }
 
 /* =========================================================
+   Cinematic Ocean & Sunset Sailing Background Motion & Scrims
+   ========================================================= */
+@keyframes oceanKenBurnsSunset {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oceanKenBurnsDeep {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(1.1%, -0.9%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+}
+
+.ocean-kenburns-sunset {
+  animation: oceanKenBurnsSunset 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ocean-kenburns-deep {
+  animation: oceanKenBurnsDeep 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-kenburns-sunset,
+  .ocean-kenburns-deep {
+    animation: none;
+  }
+}
+
+.ocean-scrim-sunset {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 12, 24, 0.32) 0%,
+    rgba(14, 14, 28, 0.24) 48%,
+    rgba(8, 12, 24, 0.56) 100%
+  );
+}
+
+[data-theme="light"] .ocean-scrim-sunset {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 240, 0.34) 0%,
+    rgba(255, 246, 236, 0.22) 48%,
+    rgba(255, 247, 237, 0.58) 100%
+  );
+}
+
+.ocean-scrim-deep {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 10, 20, 0.2) 0%,
+    rgba(2, 12, 24, 0.28) 55%,
+    rgba(2, 8, 18, 0.54) 100%
+  );
+}
+
+[data-theme="light"] .ocean-scrim-deep {
+  background: linear-gradient(
+    180deg,
+    rgba(234, 246, 253, 0.42) 0%,
+    rgba(224, 242, 254, 0.34) 55%,
+    rgba(234, 246, 253, 0.64) 100%
+  );
+}
+
+/* =========================================================
    Print Stylesheet (Clean A4 Resume / Article PDF Export)
    ========================================================= */
 @media print {
@@ -813,6 +893,8 @@ body {
 
   #site-navbar,
   #starfield-canvas,
+  #ocean-abyss-layer,
+  #sunset-sea-layer,
   #ocean-abyss-canvas,
   #sunset-sea-canvas,
   #anime-atmosphere-layer,

@@ -108,12 +108,12 @@ const dockItems = [
 <script is:inline>
   document.getElementById('dock-atmosphere-btn')?.addEventListener('click', () => {
     const html = document.documentElement;
-    const order = ['ocean', 'sunset', 'lab', 'anime'];
-    const cur = html.getAttribute('data-atmosphere') || 'ocean';
+    const order = ['sunset', 'ocean', 'lab', 'anime'];
+    const cur = html.getAttribute('data-atmosphere') || 'sunset';
     const next = order[(order.indexOf(cur) + 1) % order.length];
     html.setAttribute('data-atmosphere', next);
     try {
-      localStorage.setItem('lose-sea-atmosphere-v3', next);
+      localStorage.setItem('lose-sea-atmosphere-v4', next);
     } catch (_) {}
     window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
   });

@@ -216,11 +216,11 @@ const activeStage = ROADMAP_STAGES.find((s) => s.status === 'in-progress') ?? RO
   <script is:inline>
     document.getElementById('hero-anime-toggle')?.addEventListener('click', () => {
       const html = document.documentElement;
-      const cur = html.getAttribute('data-atmosphere') || 'ocean';
-      const next = cur === 'ocean' ? 'sunset' : 'ocean';
+      const cur = html.getAttribute('data-atmosphere') || 'sunset';
+      const next = cur === 'sunset' ? 'ocean' : 'sunset';
       html.setAttribute('data-atmosphere', next);
       try {
-        localStorage.setItem('lose-sea-atmosphere-v3', next);
+        localStorage.setItem('lose-sea-atmosphere-v4', next);
       } catch (_) {}
       window.dispatchEvent(new CustomEvent('lose-sea:atmosphere-change'));
     });

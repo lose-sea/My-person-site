@@ -25,7 +25,7 @@ const {
   title = `${SITE_PROFILE.brand} · ${SITE_PROFILE.brandSub}`,
   description = SITE_PROFILE.heroIntro,
   currentPath = '/',
-  ogImage = '/backgrounds/your-name-comet.jpg',
+  ogImage = '/backgrounds/ocean-sunset-ship.jpg',
   ogType = 'website',
   publishedTime,
   noIndex = false,
@@ -76,7 +76,7 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="dark" data-atmosphere="ocean">
+<html lang="zh-CN" data-theme="dark" data-atmosphere="sunset">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -130,7 +130,7 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
       (function () {
         try {
           const theme = localStorage.getItem('lose-sea-theme') || 'dark';
-          const atmosphere = localStorage.getItem('lose-sea-atmosphere-v3') || 'ocean';
+          const atmosphere = localStorage.getItem('lose-sea-atmosphere-v4') || 'sunset';
           document.documentElement.setAttribute('data-theme', theme);
           document.documentElement.setAttribute('data-atmosphere', atmosphere);
         } catch (_) {}
@@ -207,7 +207,7 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
         }
 
         function syncAtmosphere() {
-          const mode = html.getAttribute('data-atmosphere') || 'ocean';
+          const mode = html.getAttribute('data-atmosphere') || 'sunset';
           if (animeLayer) {
             animeLayer.style.opacity = mode === 'anime' ? '1' : '0';
           }
