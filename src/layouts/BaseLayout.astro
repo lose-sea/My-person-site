@@ -184,7 +184,14 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
     <!-- Footer -->
     <Footer />
 
-    <!-- Global interactivity: Atmosphere & Wallpaper Slideshow + Scroll Reveal -->
+    <!-- Lightweight Cursor Stardust Trail (sleeps automatically when mouse is idle) -->
+    <canvas
+      id="cursor-stardust-canvas"
+      class="fixed inset-0 z-[45] w-full h-full pointer-events-none no-print"
+      aria-hidden="true"
+    ></canvas>
+
+    <!-- Global interactivity: Atmosphere & Wallpaper Slideshow + Scroll Reveal + Cursor Stardust -->
     <script is:inline>
       (function () {
         const html = document.documentElement;
@@ -251,6 +258,87 @@ const wallpaperUrls = ANIME_WALLPAPERS.map((w) => ({
           revealEls.forEach((el) => io.observe(el));
         } else {
           revealEls.forEach((el) => el.classList.add('is-visible'));
+        }
+
+        // Lightweight Cursor Stardust Trail (0 CPU when idle, respects reduced motion & touch devices)
+        const stardust = document.getElementById('cursor-stardust-canvas');
+        const canTrail =
+          stardust &&
+          window.matchMedia('(pointer: fine)').matches &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (canTrail) {
+          const sctx = stardust.getContext('2d');
+          let sw = 0;
+          let sh = 0;
+          let sparks = [];
+          let sRaf = null;
+          let lastEmit = 0;
+
+          const resizeDust = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            sw = window.innerWidth;
+            sh = window.innerHeight;
+            stardust.width = Math.floor(sw * dpr);
+            stardust.height = Math.floor(sh * dpr);
+            stardust.style.width = sw + 'px';
+            stardust.style.height = sh + 'px';
+            if (sctx) sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const pickColor = () => {
+            const atm = html.getAttribute('data-atmosphere') || 'sunset';
+            if (atm === 'ocean') return Math.random() < 0.5 ? '56, 189, 248' : '45, 212, 191';
+            if (atm === 'sunset') return Math.random() < 0.5 ? '253, 224, 71' : '251, 146, 60';
+            return Math.random() < 0.5 ? '167, 139, 250' : '244, 114, 182';
+          };
+
+          const tickDust = () => {
+            sRaf = null;
+            if (!sctx) return;
+            sctx.clearRect(0, 0, sw, sh);
+            for (let i = sparks.length - 1; i >= 0; i--) {
+              const p = sparks[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.alpha *= 0.92;
+              p.r *= 0.97;
+              if (p.alpha < 0.03) {
+                sparks.splice(i, 1);
+                continue;
+              }
+              sctx.beginPath();
+              sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              sctx.fillStyle = `rgba(${p.rgb}, ${p.alpha.toFixed(3)})`;
+              sctx.fill();
+            }
+            if (sparks.length > 0) {
+              sRaf = requestAnimationFrame(tickDust);
+            }
+          };
+
+          window.addEventListener('resize', resizeDust);
+          window.addEventListener(
+            'mousemove',
+            (e) => {
+              const now = performance.now();
+              if (now - lastEmit < 22) return;
+              lastEmit = now;
+              if (sparks.length < 48) {
+                sparks.push({
+                  x: e.clientX + (Math.random() - 0.5) * 4,
+                  y: e.clientY + (Math.random() - 0.5) * 4,
+                  vx: (Math.random() - 0.5) * 0.7,
+                  vy: (Math.random() - 0.5) * 0.7 - 0.2,
+                  r: 1.4 + Math.random() * 2.2,
+                  alpha: 0.75,
+                  rgb: pickColor(),
+                });
+              }
+              if (sRaf === null) sRaf = requestAnimationFrame(tickDust);
+            },
+            { passive: true }
+          );
+          resizeDust();
         }
       })();
     </script>

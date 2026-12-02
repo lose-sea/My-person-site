@@ -975,11 +975,134 @@ body {
   z-index: 20;
 }
 
+/* Orbital Hero Ring & Planets */
+@keyframes orbitCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-ring-cw {
+  animation: orbitCW 28s linear infinite;
+}
+
+.orbit-ring-ccw {
+  animation: orbitCCW 22s linear infinite;
+}
+
+.orbit-counter-cw {
+  animation: orbitCCW 28s linear infinite;
+}
+
+.orbit-counter-ccw {
+  animation: orbitCW 22s linear infinite;
+}
+
+.orbit-stage:hover .orbit-ring-cw,
+.orbit-stage:hover .orbit-ring-ccw,
+.orbit-stage:hover .orbit-counter-cw,
+.orbit-stage:hover .orbit-counter-ccw {
+  animation-play-state: paused;
+}
+
+/* Vinyl Record Spin & Equalizer Bars */
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-disc-spin {
+  animation: vinylSpin 9s linear infinite;
+}
+
+.vinyl-disc-paused {
+  animation-play-state: paused;
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 1.1s ease-in-out infinite;
+}
+
+/* True 3D Flip Holographic Card */
+.flip-scene {
+  perspective: 1200px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+.holo-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 36%,
+    rgba(56, 189, 248, 0.2) 46%,
+    rgba(244, 114, 182, 0.2) 54%,
+    rgba(253, 224, 71, 0.18) 62%,
+    transparent 78%
+  );
+  background-size: 240% 240%;
+  animation: prismSpin 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fancy-prism-ring::before,
   .fancy-sticker-a,
   .fancy-sticker-b,
-  .kinetic-ticker-track {
+  .kinetic-ticker-track,
+  .orbit-ring-cw,
+  .orbit-ring-ccw,
+  .orbit-counter-cw,
+  .orbit-counter-ccw,
+  .vinyl-disc-spin,
+  .eq-bar,
+  .holo-sheen {
     animation: none;
   }
 }
