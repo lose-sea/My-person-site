@@ -1116,6 +1116,23 @@ body {
   );
 }
 
+.galaxy-scrim {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    rgba(4, 6, 16, 0.14) 0%,
+    rgba(3, 5, 14, 0.46) 100%
+  );
+}
+
+[data-theme="light"] .galaxy-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(241, 245, 253, 0.78) 0%,
+    rgba(236, 242, 252, 0.72) 55%,
+    rgba(244, 246, 251, 0.88) 100%
+  );
+}
+
 /* =========================================================
    Print Stylesheet (Clean A4 Resume / Article PDF Export)
    ========================================================= */

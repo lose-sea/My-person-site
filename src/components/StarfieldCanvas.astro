@@ -1,289 +1,101 @@
+---
+import { withBase } from '../utils/paths';
+
+const milkyWayUrl = withBase('/backgrounds/milky-way-real.jpg');
+---
+
 <div
   id="starfield-layer"
   class="fixed inset-0 z-[1] pointer-events-none overflow-hidden transition-opacity duration-700 opacity-0"
   aria-hidden="true"
 >
-  <!-- Layer A: WebGL Procedural Volumetric Milky Way Galaxy & Distant Spiral Nebula -->
-  <canvas id="galaxy-gl-canvas" class="absolute inset-0 w-full h-full"></canvas>
-  <!-- Layer B: Shooting Meteors, Diffraction-Spike Bright Stars & Subtle Interactive Star Trails -->
+  <!-- Layer A: Authentic Long-Exposure Astrophotography Milky Way with slow cosmic rotation & parallax -->
+  <div
+    id="galaxy-photo-backdrop"
+    class="absolute -inset-[12%] bg-cover bg-center will-change-transform"
+    style={`background-image: url("${milkyWayUrl}");`}
+  />
+  <!-- Subtle theme-aware readability overlay (keeps real stars razor sharp in dark mode) -->
+  <div class="absolute inset-0 galaxy-scrim" />
+  <!-- Layer B: Dense Orbiting Twinkling Stars around the Galactic Core + Shooting Meteors -->
   <canvas id="starfield-canvas" class="absolute inset-0 w-full h-full"></canvas>
 </div>
 
 <script is:inline>
   (function () {
     const layer = document.getElementById('starfield-layer');
-    const glCanvas = document.getElementById('galaxy-gl-canvas');
+    const photoBg = document.getElementById('galaxy-photo-backdrop');
     const fgCanvas = document.getElementById('starfield-canvas');
-    if (!layer || !glCanvas || !fgCanvas) return;
+    if (!layer || !fgCanvas) return;
+    const ctx = fgCanvas.getContext('2d');
+    if (!ctx) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
     let height = 0;
     let time = 0;
     let rafId = null;
-    let pointer = { x: -9999, y: -9999, nx: 0, ny: 0, snx: 0, sny: 0 };
+    let pointer = { nx: 0, ny: 0, snx: 0, sny: 0 };
 
-    // ---------------------------------------------------------
-    // 1. WebGL Real-Time Volumetric Milky Way Galaxy Shader
-    // ---------------------------------------------------------
-    const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false });
-    let glProgram = null;
-    let uTimeLoc = null;
-    let uResLoc = null;
-    let uMouseLoc = null;
-    let uLightLoc = null;
-
-    if (gl) {
-      const vsSource = `
-        attribute vec2 a_pos;
-        varying vec2 v_uv;
-        void main() {
-          v_uv = a_pos * 0.5 + 0.5;
-          gl_Position = vec4(a_pos, 0.0, 1.0);
-        }
-      `;
-
-      const fsSource = `
-        precision highp float;
-        uniform float u_time;
-        uniform vec2 u_res;
-        uniform vec2 u_mouse;
-        uniform float u_light;
-        varying vec2 v_uv;
-
-        float hash21(vec2 p) {
-          p = fract(p * vec2(234.34, 435.345));
-          p += dot(p, p + 34.23);
-          return fract(p.x * p.y);
-        }
-
-        float noise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          float a = hash21(i);
-          float b = hash21(i + vec2(1.0, 0.0));
-          float c = hash21(i + vec2(0.0, 1.0));
-          float d = hash21(i + vec2(1.0, 1.0));
-          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-        }
-
-        float fbm(vec2 p) {
-          float v = 0.0;
-          float amp = 0.52;
-          mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-          for (int i = 0; i < 6; i++) {
-            v += amp * noise(p);
-            p = rot * p * 2.04 + vec2(17.1, 31.7);
-            amp *= 0.5;
-          }
-          return v;
-        }
-
-        // Sharp pinpoint star layer with natural stellar temperatures & gentle twinkle
-        vec3 starLayer(vec2 uv, float scale, float density, float t) {
-          vec2 gv = fract(uv * scale) - 0.5;
-          vec2 id = floor(uv * scale);
-          float h = hash21(id);
-          if (h < density) return vec3(0.0);
-
-          vec2 offset = (vec2(hash21(id + 11.3), hash21(id + 47.9)) - 0.5) * 0.72;
-          float d = length(gv - offset);
-          float size = mix(0.015, 0.068, pow(hash21(id + 73.1), 4.0));
-          float core = smoothstep(size, 0.0, d);
-          float halo = exp(-d * 18.0) * 0.35;
-
-          float twinkle = 0.68 + 0.32 * sin(t * (1.2 + hash21(id + 9.2) * 3.2) + h * 40.0);
-          float temp = hash21(id + 23.7);
-          vec3 col = mix(vec3(0.68, 0.84, 1.0), vec3(1.0, 0.96, 0.90), smoothstep(0.15, 0.65, temp));
-          col = mix(col, vec3(1.0, 0.78, 0.52), smoothstep(0.75, 1.0, temp));
-
-          return col * (core * 1.45 + halo) * twinkle;
-        }
-
-        // Distant spiral galaxy (Andromeda-like companion)
-        vec3 spiralGalaxy(vec2 uv, vec2 center, float size, float t) {
-          vec2 p = (uv - center) / size;
-          // Tilt disc in perspective
-          float ca = cos(0.45), sa = sin(0.45);
-          p = mat2(ca, -sa, sa, ca) * p;
-          p.y *= 2.35;
-
-          float r = length(p);
-          if (r > 1.8) return vec3(0.0);
-          float ang = atan(p.y, p.x);
-
-          // Slowly rotating logarithmic spiral arms
-          float spiral = sin(ang * 2.0 + r * 7.8 - t * 0.06) * 0.5 + 0.5;
-          float armNoise = fbm(p * 4.5 + vec2(t * 0.01, 0.0));
-          float arms = pow(spiral, 1.8) * exp(-r * 2.2) * (0.55 + 0.65 * armNoise);
-          float bulge = exp(-r * 6.5) * 1.15;
-
-          vec3 col = vec3(1.0, 0.86, 0.64) * bulge;
-          col += vec3(0.56, 0.68, 1.0) * arms * 0.65;
-          col += vec3(0.84, 0.52, 0.88) * arms * armNoise * 0.25;
-          return col * smoothstep(1.75, 0.25, r);
-        }
-
-        void main() {
-          vec2 aspect = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
-          vec2 p = (v_uv - 0.5) * aspect;
-          // Subtle smooth 3D parallax with pointer + slow majestic cosmic drift
-          vec2 drift = vec2(u_time * 0.0045, -u_time * 0.0022);
-          p += u_mouse * 0.035;
-
-          // Deep cosmic void gradient
-          vec3 col = mix(vec3(0.008, 0.014, 0.034), vec3(0.018, 0.025, 0.062), clamp(v_uv.y, 0.0, 1.0));
-
-          // Rotate coordinates so Milky Way band sweeps majestically diagonally bottom-left -> top-right
-          float rotAng = -0.52;
-          mat2 gRot = mat2(cos(rotAng), -sin(rotAng), sin(rotAng), cos(rotAng));
-          vec2 gp = gRot * p;
-
-          // Subtle galactic warp curve
-          float bandY = gp.y - sin(gp.x * 1.45) * 0.075;
-
-          // Multi-layer FBM cosmic gas & dust clouds
-          vec2 nCoord = gp * vec2(2.3, 3.8) + drift * 2.2;
-          float n1 = fbm(nCoord);
-          float n2 = fbm(nCoord * 2.15 + vec2(n1 * 1.4, -u_time * 0.008));
-          float n3 = fbm(nCoord * 4.2 - vec2(0.0, n2 * 1.1));
-
-          // Broad outer galactic haze + bright inner core band
-          float outerBand = exp(-bandY * bandY * 7.5);
-          float innerBand = exp(-bandY * bandY * 26.0);
-          float coreSpot = exp(-length((gp - vec2(0.08, 0.0)) * vec2(1.45, 3.6)) * 2.2);
-
-          // Dark Dust Rift (signature realistic Milky Way dark absorption lanes along the spine!)
-          float riftWave = bandY - (n1 - 0.5) * 0.14;
-          float darkRift = exp(-riftWave * riftWave * 95.0) * smoothstep(0.32, 0.76, n2);
-
-          // Rich astronomical color palette: deep sapphire -> violet magenta nebula -> warm golden galactic core
-          vec3 nebulaOuter = vec3(0.14, 0.25, 0.58) * outerBand * (0.45 + 0.85 * n1);
-          vec3 nebulaRose  = vec3(0.56, 0.24, 0.58) * outerBand * pow(n2, 1.7) * 0.65;
-          vec3 nebulaTeal  = vec3(0.12, 0.48, 0.66) * innerBand * pow(n3, 1.5) * 0.55;
-          vec3 coreGlow    = vec3(1.00, 0.78, 0.48) * (coreSpot * 0.92 + innerBand * n2 * 0.42);
-          vec3 coreHot     = vec3(1.00, 0.94, 0.82) * pow(coreSpot, 2.2) * (0.55 + 0.45 * n1);
-
-          // Breathing cosmic pulse
-          float breathe = 0.92 + 0.08 * sin(u_time * 0.35 + gp.x * 2.0);
-          vec3 milkyWay = (nebulaOuter + nebulaRose + nebulaTeal + coreGlow + coreHot) * breathe;
-
-          // Carve realistic dark interstellar dust silhouettes through the bright Milky Way core
-          milkyWay *= (1.0 - darkRift * 0.72);
-          col += milkyWay;
-
-          // Dense glittering star dust concentrated along the galactic plane
-          vec3 galacticDust = starLayer(gp + drift * 0.5, 42.0, 0.58, u_time) * (outerBand * 0.85 + 0.12);
-          col += galacticDust * (1.0 - darkRift * 0.55);
-
-          // Distant rotating spiral galaxy in the upper-left deep space
-          col += spiralGalaxy(p, vec2(-0.46, 0.24), 0.23, u_time) * 0.92;
-
-          // Multi-depth crisp background & foreground starfields with subtle parallax
-          col += starLayer(p + drift * 0.35, 16.0, 0.78, u_time) * 0.85;
-          col += starLayer(p * 1.15 - drift * 0.2 + u_mouse * 0.015, 28.0, 0.74, u_time * 1.1) * 0.65;
-          col += starLayer(p * 0.85 + drift * 0.55 + u_mouse * 0.04, 9.5, 0.88, u_time * 0.9) * 1.15;
-
-          // Cinematic soft vignette & tone mapping
-          col = col / (col + vec3(0.75)) * 1.28;
-          float vig = 1.0 - dot(v_uv - 0.5, v_uv - 0.5) * 0.45;
-          col *= vig;
-
-          // Light theme adaptation: crisp starry twilight wash so dark text stays readable
-          if (u_light > 0.5) {
-            vec3 lightSky = mix(vec3(0.92, 0.94, 0.98), vec3(0.86, 0.90, 0.97), v_uv.y);
-            col = mix(lightSky, lightSky - col * 0.22 + vec3(0.06, 0.05, 0.14) * outerBand, 0.65);
-          }
-
-          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-        }
-      `;
-
-      const compile = (type, src) => {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        return sh;
-      };
-
-      const vs = compile(gl.VERTEX_SHADER, vsSource);
-      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
-      glProgram = gl.createProgram();
-      gl.attachShader(glProgram, vs);
-      gl.attachShader(glProgram, fs);
-      gl.linkProgram(glProgram);
-      gl.useProgram(glProgram);
-
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const posLoc = gl.getAttribLocation(glProgram, 'a_pos');
-      gl.enableVertexAttribArray(posLoc);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-      uTimeLoc = gl.getUniformLocation(glProgram, 'u_time');
-      uResLoc = gl.getUniformLocation(glProgram, 'u_res');
-      uMouseLoc = gl.getUniformLocation(glProgram, 'u_mouse');
-      uLightLoc = gl.getUniformLocation(glProgram, 'u_light');
-    }
-
-    // ---------------------------------------------------------
-    // 2. 2D Foreground: Bright Diffraction-Spike Stars + Real Meteors + Subtle Cursor Trails
-    // ---------------------------------------------------------
-    const ctx = fgCanvas.getContext('2d');
-    let brightStars = [];
+    let orbitStars = [];
     let meteors = [];
-    let nextMeteorAt = 1.6;
+    let nextMeteorAt = 2.0;
+
+    // Realistic stellar color temperatures (O/B blue-white, A white, G warm gold, K pale amber)
+    const STAR_TINTS = [
+      '224, 242, 254',
+      '255, 255, 255',
+      '254, 243, 199',
+      '199, 210, 254',
+      '253, 212, 165',
+    ];
 
     function initScene() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-
-      glCanvas.width = Math.floor(width * dpr);
-      glCanvas.height = Math.floor(height * dpr);
-      glCanvas.style.width = width + 'px';
-      glCanvas.style.height = height + 'px';
-      if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-
       fgCanvas.width = Math.floor(width * dpr);
       fgCanvas.height = Math.floor(height * dpr);
       fgCanvas.style.width = width + 'px';
       fgCanvas.style.height = height + 'px';
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Select hero foreground stars with delicate 4-point telescope diffraction spikes
-      const count = Math.min(36, Math.max(20, Math.floor((width * height) / 42000)));
-      const tints = ['219, 234, 254', '255, 251, 235', '196, 181, 253', '253, 224, 71'];
-      brightStars = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.08,
-        vy: (Math.random() - 0.5) * 0.06,
-        r: 1.0 + Math.random() * 1.4,
-        hasSpike: i < 10,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.025,
-        rgb: tints[i % tints.length],
-      }));
+      // Dense field of 220+ crisp pinpoint stars slowly orbiting around the galactic center
+      const maxRadius = Math.hypot(width * 0.55, height * 0.55);
+      const count = Math.min(260, Math.max(150, Math.floor((width * height) / 6200)));
+      orbitStars = Array.from({ length: count }, (_, i) => {
+        const radius = Math.pow(Math.random(), 0.72) * maxRadius;
+        const isHero = i < 16;
+        return {
+          radius,
+          angle: Math.random() * Math.PI * 2,
+          // Inner stars orbit slightly faster, outer stars stately and slow (Keplerian feel)
+          angSpeed: (0.008 + (1 - radius / maxRadius) * 0.018) * (0.65 + Math.random() * 0.7),
+          r: isHero ? 1.3 + Math.random() * 1.1 : 0.45 + Math.random() * 1.05,
+          isHero,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.02 + Math.random() * 0.05,
+          rgb: STAR_TINTS[i % STAR_TINTS.length],
+          depth: 0.3 + Math.random() * 0.7,
+        };
+      });
     }
 
     function spawnMeteor() {
-      const fromRight = Math.random() < 0.72;
-      const startX = fromRight ? width * (0.42 + Math.random() * 0.58) : width * (0.05 + Math.random() * 0.4);
+      const fromRight = Math.random() < 0.7;
+      const startX = fromRight ? width * (0.45 + Math.random() * 0.52) : width * (0.06 + Math.random() * 0.42);
       const startY = height * (0.04 + Math.random() * 0.34);
-      const angle = fromRight ? Math.PI * (0.72 + Math.random() * 0.14) : Math.PI * (0.16 + Math.random() * 0.14);
-      const speed = 11 + Math.random() * 7;
+      const angle = fromRight ? Math.PI * (0.74 + Math.random() * 0.12) : Math.PI * (0.14 + Math.random() * 0.12);
+      const speed = 12 + Math.random() * 8;
       meteors.push({
         x: startX,
         y: startY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        len: 95 + Math.random() * 110,
+        len: 100 + Math.random() * 120,
         life: 1.0,
-        decay: 0.018 + Math.random() * 0.012,
-        rgb: Math.random() < 0.5 ? '224, 242, 254' : '254, 240, 138',
+        decay: 0.02 + Math.random() * 0.012,
+        rgb: Math.random() < 0.55 ? '224, 242, 254' : '254, 243, 199',
       });
     }
 
@@ -295,73 +107,59 @@
       return isLabMode() && !prefersReduced && !document.hidden;
     }
 
-    function drawGl() {
-      if (!gl || !glProgram) return;
-      const isLight = (document.documentElement.getAttribute('data-theme') || 'dark') === 'light';
-      gl.useProgram(glProgram);
-      gl.uniform1f(uTimeLoc, time);
-      gl.uniform2f(uResLoc, glCanvas.width, glCanvas.height);
-      gl.uniform2f(uMouseLoc, pointer.snx, pointer.sny);
-      gl.uniform1f(uLightLoc, isLight ? 1.0 : 0.0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
-    function drawFg() {
-      if (!ctx) return;
+    function drawFrame() {
       const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Bright stars with telescope diffraction cross-spikes & subtle cursor constellation link
-      for (const s of brightStars) {
-        if (!prefersReduced) {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.phase += s.speed;
-          if (s.x < 0) s.x = width;
-          if (s.x > width) s.x = 0;
-          if (s.y < 0) s.y = height;
-          if (s.y > height) s.y = 0;
-        }
-        const tw = 0.45 + 0.55 * Math.sin(s.phase);
+      // Slow majestic galactic sky rotation + gentle cursor parallax on the real astrophotography backdrop
+      if (photoBg && !prefersReduced) {
+        const rotDeg = Math.sin(time * 0.03) * 3.2;
+        const scale = 1.06 + Math.sin(time * 0.05) * 0.025;
+        const tx = -pointer.snx * 26;
+        const ty = -pointer.sny * 18;
+        photoBg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${rotDeg.toFixed(2)}deg)`;
+      }
 
-        if (s.hasSpike && isDark) {
-          const spLen = s.r * (5.5 + tw * 4.5);
-          ctx.strokeStyle = `rgba(${s.rgb}, ${(0.22 + tw * 0.35).toFixed(3)})`;
-          ctx.lineWidth = 0.75;
+      const cx = width * 0.5 - pointer.snx * 16;
+      const cy = height * 0.5 - pointer.sny * 12;
+
+      // 1. Dense twinkling stars slowly orbiting around the Milky Way core
+      for (const s of orbitStars) {
+        if (!prefersReduced) {
+          s.angle += s.angSpeed * 0.016;
+          s.phase += s.twinkleSpeed;
+        }
+        const x = cx + Math.cos(s.angle) * s.radius + pointer.snx * -24 * s.depth;
+        const y = cy + Math.sin(s.angle) * s.radius * 0.82 + pointer.sny * -18 * s.depth;
+        if (x < -12 || x > width + 12 || y < -12 || y > height + 12) continue;
+
+        const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(s.phase), 1.8);
+
+        // Delicate 4-point telescope diffraction spikes on brightest stars
+        if (s.isHero && isDark && tw > 0.45) {
+          const sp = s.r * (4.2 + tw * 4.5);
+          ctx.strokeStyle = `rgba(${s.rgb}, ${(tw * 0.48).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
           ctx.beginPath();
-          ctx.moveTo(s.x - spLen, s.y);
-          ctx.lineTo(s.x + spLen, s.y);
-          ctx.moveTo(s.x, s.y - spLen);
-          ctx.lineTo(s.x, s.y + spLen);
+          ctx.moveTo(x - sp, y);
+          ctx.lineTo(x + sp, y);
+          ctx.moveTo(x, y - sp);
+          ctx.lineTo(x, y + sp);
           ctx.stroke();
         }
 
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
         ctx.fillStyle = isDark
-          ? `rgba(${s.rgb}, ${(0.45 + tw * 0.55).toFixed(3)})`
-          : `rgba(99, 102, 241, ${(0.18 + tw * 0.25).toFixed(3)})`;
+          ? `rgba(${s.rgb}, ${(0.28 + tw * 0.72).toFixed(3)})`
+          : `rgba(79, 70, 229, ${(0.14 + tw * 0.28).toFixed(3)})`;
         ctx.fill();
-
-        // Subtle interactive constellation filament near cursor
-        const dx = s.x - pointer.x;
-        const dy = s.y - pointer.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 24000) {
-          const a = (1 - d2 / 24000) * (isDark ? 0.3 : 0.16);
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = `rgba(167, 139, 250, ${a.toFixed(3)})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
       }
 
       // 2. Shooting Meteors streaking across the Milky Way
       if (!prefersReduced && time >= nextMeteorAt) {
         spawnMeteor();
-        nextMeteorAt = time + 2.6 + Math.random() * 4.2;
+        nextMeteorAt = time + 2.8 + Math.random() * 4.5;
       }
 
       for (let i = meteors.length - 1; i >= 0; i--) {
@@ -380,21 +178,20 @@
         const tailY = m.y - (m.vy / mag) * m.len * m.life;
 
         const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${(m.life * 0.95).toFixed(3)})`);
-        grad.addColorStop(0.25, `rgba(${m.rgb}, ${(m.life * 0.65).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${(m.life * 0.96).toFixed(3)})`);
+        grad.addColorStop(0.25, `rgba(${m.rgb}, ${(m.life * 0.62).toFixed(3)})`);
         grad.addColorStop(1, `rgba(${m.rgb}, 0)`);
 
         ctx.beginPath();
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(tailX, tailY);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.1 * m.life;
+        ctx.lineWidth = 2 * m.life;
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Luminous meteor head flare
         ctx.beginPath();
-        ctx.arc(m.x, m.y, 2.2 * m.life, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, 2 * m.life, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${m.life.toFixed(3)})`;
         ctx.fill();
       }
@@ -405,8 +202,7 @@
       if (!shouldAnimate()) return;
       pointer.snx += (pointer.nx - pointer.snx) * 0.04;
       pointer.sny += (pointer.ny - pointer.sny) * 0.04;
-      drawGl();
-      drawFg();
+      drawFrame();
       time += 0.016;
       rafId = requestAnimationFrame(loop);
     }
@@ -421,39 +217,26 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        if (active) {
-          drawGl();
-          drawFg();
-        }
+        if (active) drawFrame();
       }
     }
 
     window.addEventListener('resize', () => {
       initScene();
-      if (isLabMode()) {
-        drawGl();
-        if (!shouldAnimate()) drawFg();
-      }
+      if (isLabMode() && !shouldAnimate()) drawFrame();
     });
     window.addEventListener('mousemove', (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
       pointer.nx = e.clientX / Math.max(1, width) - 0.5;
-      pointer.ny = 0.5 - e.clientY / Math.max(1, height);
+      pointer.ny = e.clientY / Math.max(1, height) - 0.5;
     });
     window.addEventListener('mouseleave', () => {
-      pointer.x = -9999;
-      pointer.y = -9999;
       pointer.nx = 0;
       pointer.ny = 0;
     });
     document.addEventListener('visibilitychange', syncVisibility);
     window.addEventListener('lose-sea:atmosphere-change', syncVisibility);
     window.addEventListener('lose-sea:theme-change', () => {
-      if (isLabMode()) {
-        drawGl();
-        if (!shouldAnimate()) drawFg();
-      }
+      if (isLabMode() && !shouldAnimate()) drawFrame();
     });
 
     initScene();

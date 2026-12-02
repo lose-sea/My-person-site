@@ -2,31 +2,32 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FloatingPortalField from '../components/FloatingPortalField.tsx';
 import { SITE_PROFILE } from '../data/profile';
+import { withBase } from '../utils/paths';
 ---
 
 <BaseLayout
-  title={`浮光传送门 · ${SITE_PROFILE.brand}`}
-  description="在新海诚动漫光影背景中自由漫游的液态玻璃浮光传送门：我的个人阵地、iOS 生态文档、刷题社区与效率工具"
+  title={`魂环传送阵 · ${SITE_PROFILE.brand}`}
+  description="斗罗魂环式 3D 环绕传送阵：百年金环、千年紫环、万年玄青与十万年猩红神环承载常用站点与友链"
   currentPath="/links"
 >
   <section class="pt-28 pb-16">
-    <!-- Open-Air Borderless Header -->
+    <!-- Soul Ring Portal Header -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-3 mb-8 reveal">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-mono text-[var(--accent)]">
-        <span>FLOATING PORTAL FIELD</span>
+        <span>SOUL RING PORTAL ARRAY</span>
         <span class="opacity-40">·</span>
-        <span>浮光气泡 × 棱镜流廊</span>
+        <span>百年 · 千年 · 万年 · 十万年魂环</span>
       </div>
       <h1 class="font-serif text-3xl sm:text-5xl font-bold text-[var(--text-primary)] leading-tight drop-shadow">
-        浮光传送门与常用站点
+        四环星阵传送门
       </h1>
       <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-        告别呆板方框，让日常高频访问的个人阵地、iOS 官方生态、刷题社区与工具文档化作轻盈的液态玻璃光球，在轮换的二次元晴空与星夜里自由漂浮。移动鼠标感受磁吸排斥，或点击「拂风吹散」轻吹一阵风。
+        四道不同年限的能量魂环围绕核心立体运转，承载个人阵地、iOS 生态、算法社区与工具文档。点击任意品阶可聚焦单环，或点击「魂环震荡」释放全阵脉冲。
       </p>
     </div>
 
-    <!-- Borderless Animated Portal Field -->
-    <FloatingPortalField client:load />
+    <!-- Douluo-Style 3D Soul Ring Portal Array -->
+    <FloatingPortalField client:load avatarUrl={withBase(SITE_PROFILE.avatarUrl)} />
 
     <!-- Minimal Floating Exchange Links Strip -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-14 reveal">
