@@ -1,72 +1,226 @@
 ---
 import { withBase } from '../utils/paths';
 
-const sunsetShipImg = withBase('/backgrounds/ocean-sunset-ship.jpg');
+const oceanBaseUrl = withBase('/backgrounds/sunset-ocean-base.jpg');
+const shipCutoutUrl = withBase('/backgrounds/wooden-ship-cutout.webp');
 ---
 
 <div
   id="sunset-sea-layer"
   class="fixed inset-0 z-[1] pointer-events-none overflow-hidden transition-opacity duration-700 opacity-100"
+  data-ocean-src={oceanBaseUrl}
+  data-ship-src={shipCutoutUrl}
   aria-hidden="true"
 >
-  <!-- Photorealistic Golden Sunset Ocean & Tall Wooden Sailing Ship Backdrop -->
-  <div
-    class="absolute -inset-6 bg-cover bg-center ocean-kenburns-sunset"
-    style={`background-image: url("${sunsetShipImg}");`}
-  />
-  <!-- Theme-aware atmospheric scrim so glass cards & text stay crisp -->
+  <!-- Layer A: WebGL real-time animated sunset ocean waves & golden reflection shader -->
+  <canvas id="sunset-gl-canvas" class="absolute inset-0 w-full h-full"></canvas>
+  <!-- Layer B: Real wooden tall ship sailing toward the horizon + wake spray + seagulls -->
+  <canvas id="sunset-fg-canvas" class="absolute inset-0 w-full h-full"></canvas>
+  <!-- Readability atmospheric scrim -->
   <div class="absolute inset-0 ocean-scrim-sunset" />
-  <!-- Subtle real-time golden water glitters & sunlit sea mist -->
-  <canvas id="sunset-sea-canvas" class="absolute inset-0 w-full h-full"></canvas>
 </div>
 
 <script is:inline>
   (function () {
     const layer = document.getElementById('sunset-sea-layer');
-    const canvas = document.getElementById('sunset-sea-canvas');
-    if (!layer || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const glCanvas = document.getElementById('sunset-gl-canvas');
+    const fgCanvas = document.getElementById('sunset-fg-canvas');
+    if (!layer || !glCanvas || !fgCanvas) return;
 
+    const oceanSrc = layer.dataset.oceanSrc || '';
+    const shipSrc = layer.dataset.shipSrc || '';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let width = 0;
     let height = 0;
     let time = 0;
     let rafId = null;
-    let sparkles = [];
-    let embers = [];
 
-    function init() {
+    // ---------------------------------------------------------
+    // 1. WebGL Real-Time Ocean Wave Displacement Shader
+    // ---------------------------------------------------------
+    const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+    let glProgram = null;
+    let glTexture = null;
+    let glReady = false;
+    let imgAspect = 16 / 9;
+    let uTimeLoc = null;
+    let uResLoc = null;
+    let uImgAspectLoc = null;
+
+    const oceanImg = new Image();
+    oceanImg.crossOrigin = 'anonymous';
+    oceanImg.src = oceanSrc;
+
+    const shipImg = new Image();
+    shipImg.crossOrigin = 'anonymous';
+    shipImg.src = shipSrc;
+    let shipReady = false;
+    shipImg.onload = () => {
+      shipReady = true;
+      if (isSunsetMode() && !shouldAnimate()) drawFg();
+    };
+
+    if (gl) {
+      const vsSource = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          v_uv.y = 1.0 - v_uv.y;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+      const fsSource = `
+        precision mediump float;
+        uniform sampler2D u_tex;
+        uniform float u_time;
+        uniform vec2 u_res;
+        uniform float u_imgAspect;
+        varying vec2 v_uv;
+
+        vec2 coverUV(vec2 uv) {
+          float viewAspect = u_res.x / max(u_res.y, 1.0);
+          vec2 res = uv;
+          if (viewAspect > u_imgAspect) {
+            float scale = u_imgAspect / viewAspect;
+            res.y = (uv.y - 0.5) * scale + 0.5;
+          } else {
+            float scale = viewAspect / u_imgAspect;
+            res.x = (uv.x - 0.5) * scale + 0.5;
+          }
+          return res;
+        }
+
+        void main() {
+          vec2 uv = coverUV(v_uv);
+          float horizon = 0.502;
+          vec2 sampleUV = uv;
+          float waveHighlight = 0.0;
+
+          if (uv.y < horizon) {
+            // Subtle slow atmospheric drift in the sunset clouds
+            float skyFactor = clamp((horizon - uv.y) / horizon, 0.0, 1.0);
+            float drift = sin(u_time * 0.14 + uv.y * 4.0) * 0.0045 * skyFactor;
+            sampleUV.x = clamp(uv.x + drift, 0.002, 0.998);
+          } else {
+            // Perspective-scaled rolling ocean wave displacement below horizon
+            float depth = clamp((uv.y - horizon) / (1.0 - horizon), 0.0, 1.0);
+            float persp = pow(depth, 1.18);
+            float invDepth = 1.0 / (depth + 0.075);
+
+            float w1 = sin(invDepth * 3.8 - u_time * 1.65 + uv.x * 16.0);
+            float w2 = sin(invDepth * 6.5 - u_time * 2.25 - uv.x * 24.0 + 1.4);
+            float w3 = cos(invDepth * 2.1 - u_time * 1.15 + uv.x * 9.0);
+            float w4 = sin(invDepth * 11.0 - u_time * 3.1 + uv.x * 38.0);
+
+            float dx = (w1 * 0.45 + w2 * 0.35 + w4 * 0.2) * (0.0018 + persp * 0.0155);
+            float dy = (w1 * 0.5 + w3 * 0.5) * (0.001 + persp * 0.009);
+
+            sampleUV.x = clamp(uv.x + dx, 0.002, 0.998);
+            sampleUV.y = clamp(uv.y + dy, horizon + 0.001, 0.998);
+
+            // Real-time golden specular sun glints along the sun reflection lane (~x = 0.225)
+            float sunDist = abs(uv.x - 0.225);
+            float laneWidth = 0.055 + persp * 0.18;
+            float inLane = smoothstep(laneWidth, 0.0, sunDist);
+            float crest = max(0.0, w1 * 0.45 + w2 * 0.35 + w4 * 0.45);
+            waveHighlight = pow(crest, 3.2) * inLane * (0.28 + persp * 0.58);
+          }
+
+          vec4 col = texture2D(u_tex, sampleUV);
+
+          // Add shimmering molten-gold wave glints + gentle solar breathing glow
+          col.rgb += vec3(1.0, 0.84, 0.42) * waveHighlight;
+
+          float sunGlowDist = length((uv - vec2(0.225, 0.415)) * vec2(1.4, 1.0));
+          float pulse = 0.05 + 0.03 * sin(u_time * 0.9);
+          col.rgb += vec3(1.0, 0.72, 0.32) * exp(-sunGlowDist * 4.5) * pulse;
+
+          gl_FragColor = col;
+        }
+      `;
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      };
+
+      const vs = compile(gl.VERTEX_SHADER, vsSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+      glProgram = gl.createProgram();
+      gl.attachShader(glProgram, vs);
+      gl.attachShader(glProgram, fs);
+      gl.linkProgram(glProgram);
+      gl.useProgram(glProgram);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const posLoc = gl.getAttribLocation(glProgram, 'a_pos');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      uTimeLoc = gl.getUniformLocation(glProgram, 'u_time');
+      uResLoc = gl.getUniformLocation(glProgram, 'u_res');
+      uImgAspectLoc = gl.getUniformLocation(glProgram, 'u_imgAspect');
+
+      oceanImg.onload = () => {
+        imgAspect = oceanImg.naturalWidth / Math.max(1, oceanImg.naturalHeight);
+        glTexture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, glTexture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, oceanImg);
+        glReady = true;
+        if (isSunsetMode()) {
+          drawGl();
+          drawFg();
+        }
+      };
+    } else {
+      // Fallback if WebGL unavailable
+      glCanvas.style.backgroundImage = `url("${oceanSrc}")`;
+      glCanvas.style.backgroundSize = 'cover';
+      glCanvas.style.backgroundPosition = 'center';
+    }
+
+    // ---------------------------------------------------------
+    // 2. 2D Foreground: Grand Wooden Tall Ship Sailing + Wake + Seagulls
+    // ---------------------------------------------------------
+    const ctx = fgCanvas.getContext('2d');
+    let wakeParticles = [];
+    let seagulls = [];
+    // Ship voyage progress: 0 (right foreground) -> 1 (sailing away toward left-center sunset horizon)
+    let voyage = 0.22;
+
+    function initFg() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = width + 'px';
-      canvas.style.height = height + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Fine golden water glitters aligned with the sun's reflection path in the photo (x ~ 37%, y: 50%~98%)
-      sparkles = Array.from({ length: 95 }, () => {
-        const depth = Math.random(); // 0 near horizon, 1 foreground
-        return {
-          depth,
-          spread: (Math.random() - 0.5) * 2,
-          phase: Math.random() * Math.PI * 2,
-          speed: 1.6 + Math.random() * 2.8,
-          w: 4 + depth * 22,
-          h: 1 + depth * 1.4,
-        };
-      });
+      glCanvas.width = Math.floor(width * dpr);
+      glCanvas.height = Math.floor(height * dpr);
+      glCanvas.style.width = width + 'px';
+      glCanvas.style.height = height + 'px';
+      if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
 
-      // Gentle warm golden air motes drifting in the sea breeze
-      embers = Array.from({ length: 28 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height * 0.72,
-        r: 0.8 + Math.random() * 1.4,
-        vx: -(0.12 + Math.random() * 0.24),
-        vy: (Math.random() - 0.5) * 0.08,
-        phase: Math.random() * Math.PI * 2,
+      fgCanvas.width = Math.floor(width * dpr);
+      fgCanvas.height = Math.floor(height * dpr);
+      fgCanvas.style.width = width + 'px';
+      fgCanvas.style.height = height + 'px';
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      seagulls = Array.from({ length: 5 }, (_, i) => ({
+        x: width * (0.12 + i * 0.17),
+        y: height * (0.16 + (i % 3) * 0.085),
+        size: 5.5 + (i % 3) * 2.2,
+        speed: 0.32 + (i % 3) * 0.12,
+        flap: i * 1.5,
       }));
     }
 
@@ -78,69 +232,193 @@ const sunsetShipImg = withBase('/backgrounds/ocean-sunset-ship.jpg');
       return isSunsetMode() && !prefersReduced && !document.hidden;
     }
 
-    function drawFrame() {
+    function drawGl() {
+      if (!gl || !glReady) return;
+      gl.useProgram(glProgram);
+      gl.uniform1f(uTimeLoc, time);
+      gl.uniform2f(uResLoc, glCanvas.width, glCanvas.height);
+      gl.uniform1f(uImgAspectLoc, imgAspect);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    function drawFg() {
+      if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Subtle breathing golden solar halo aligned with setting sun (~37.5% X, ~44% Y)
-      const sunX = width * 0.375;
-      const sunY = height * 0.44;
-      const haloAlpha = 0.1 + 0.045 * Math.sin(time * 0.8);
-      const halo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.min(width, height) * 0.38);
-      halo.addColorStop(0, `rgba(254, 243, 199, ${(haloAlpha * 1.6).toFixed(3)})`);
-      halo.addColorStop(0.42, `rgba(251, 191, 36, ${(haloAlpha * 0.72).toFixed(3)})`);
-      halo.addColorStop(1, 'rgba(251, 146, 60, 0)');
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, width, height);
-
-      // 2. Real-time shimmering golden reflections across the sea waves
-      const horizonY = height * 0.505;
-      const seaH = height - horizonY;
-      for (const s of sparkles) {
-        const y = horizonY + Math.pow(s.depth, 1.38) * (seaH - 8);
-        const coneHalf = width * (0.045 + s.depth * 0.15);
-        const waveShift = Math.sin(time * 1.3 + s.depth * 12 + s.phase) * (5 + s.depth * 12);
-        const x = sunX + s.spread * coneHalf + waveShift;
-
-        const twinkle = Math.pow(0.5 + 0.5 * Math.sin(time * s.speed + s.phase), 2.4);
-        if (twinkle < 0.18) continue;
-
-        const centerFalloff = Math.max(0.2, 1 - Math.abs(s.spread) * 0.78);
-        const alpha = twinkle * centerFalloff * 0.68;
-
-        ctx.fillStyle =
-          s.depth < 0.35
-            ? `rgba(255, 251, 235, ${alpha.toFixed(3)})`
-            : `rgba(253, 224, 71, ${(alpha * 0.92).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.roundRect(x - s.w * 0.5, y, s.w * (0.7 + twinkle * 0.4), s.h, s.h);
-        ctx.fill();
+      // Compute horizon Y matching the WebGL coverUV mapping
+      const viewAspect = width / Math.max(1, height);
+      let horizonY = height * 0.502;
+      if (viewAspect > imgAspect) {
+        const scale = imgAspect / viewAspect;
+        horizonY = height * (0.5 + (0.502 - 0.5) / scale);
       }
 
-      // 3. Soft warm golden breeze motes
-      for (const e of embers) {
+      // 1. Distant gliding seagulls across the sunset sky
+      for (const b of seagulls) {
         if (!prefersReduced) {
-          e.phase += 0.025;
-          e.x += e.vx;
-          e.y += e.vy + Math.sin(e.phase) * 0.08;
-          if (e.x < -10) {
-            e.x = width + 10;
-            e.y = Math.random() * height * 0.72;
+          b.x += b.speed;
+          b.flap += 0.095;
+          b.y += Math.sin(time * 0.7 + b.flap * 0.2) * 0.12;
+          if (b.x > width + 40) {
+            b.x = -40;
+            b.y = height * (0.14 + Math.random() * 0.2);
           }
         }
-        const a = 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(e.phase));
+        const wing = Math.sin(b.flap) * b.size * 0.58;
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(254, 240, 138, ${a.toFixed(3)})`;
-        ctx.fill();
+        ctx.moveTo(b.x - b.size, b.y + wing);
+        ctx.quadraticCurveTo(b.x - b.size * 0.42, b.y - b.size * 0.45, b.x, b.y);
+        ctx.quadraticCurveTo(b.x + b.size * 0.42, b.y - b.size * 0.45, b.x + b.size, b.y + wing);
+        ctx.strokeStyle = 'rgba(26, 16, 28, 0.58)';
+        ctx.lineWidth = 1.45;
+        ctx.stroke();
       }
 
-      if (!prefersReduced) time += 0.016;
+      // 2. Grand Wooden Tall Sailing Ship cruising toward the distant golden sunset horizon
+      if (shipReady) {
+        if (!prefersReduced) {
+          // Steady graceful sailing pace (~65s across the vast sea, clearly visibly moving)
+          voyage += 0.00026;
+          if (voyage > 1.0) {
+            voyage = 0.0;
+            wakeParticles = [];
+          }
+        }
+
+        // Smooth edge fade-in/out when entering right & fading into far sunset mist
+        const edgeAlpha =
+          voyage < 0.08
+            ? voyage / 0.08
+            : voyage > 0.88
+              ? (1.0 - voyage) / 0.12
+              : 1.0;
+
+        // Perspective path: starts grand on lower-right, sails diagonally toward distant left-center sunset
+        const shipX = width * (0.94 - voyage * 0.62);
+        const shipWaterY = horizonY + (height - horizonY) * (0.46 - voyage * 0.34);
+
+        // Grand scale shrinks naturally with distance as it sails toward the far horizon
+        const baseScale = Math.min(width * 0.48, 560) / shipImg.naturalWidth;
+        const perspScale = baseScale * (1.06 - voyage * 0.52);
+        const drawW = shipImg.naturalWidth * perspScale;
+        const drawH = shipImg.naturalHeight * perspScale;
+
+        // Realistic sea swell heave & gentle pitch rocking
+        const waveHeave = Math.sin(time * 1.45 + shipX * 0.01) * (4.2 * (1 - voyage * 0.45));
+        const wavePitch = Math.sin(time * 1.1 + 0.8) * 0.026 + Math.cos(time * 1.85) * 0.01;
+        const waterlineY = shipWaterY + waveHeave;
+
+        // Emit bow spray & stern golden wake foam particles
+        if (!prefersReduced && edgeAlpha > 0.2 && Math.random() < 0.45 && wakeParticles.length < 95) {
+          const isBow = Math.random() < 0.45;
+          wakeParticles.push({
+            x: shipX + (isBow ? -drawW * 0.36 : drawW * 0.34) + (Math.random() - 0.5) * 14,
+            y: waterlineY - 4 + (Math.random() - 0.5) * 8,
+            vx: 0.42 + Math.random() * 0.55,
+            vy: (Math.random() - 0.3) * 0.18,
+            r: (isBow ? 2.4 : 3.2) * (1 - voyage * 0.45) + Math.random() * 2.5,
+            alpha: (isBow ? 0.58 : 0.42) * edgeAlpha,
+            golden: Math.random() < 0.4,
+          });
+        }
+
+        // Draw expanding sea foam wake behind the sailing ship
+        for (let i = wakeParticles.length - 1; i >= 0; i--) {
+          const wp = wakeParticles[i];
+          if (!prefersReduced) {
+            wp.x += wp.vx;
+            wp.y += wp.vy;
+            wp.r += 0.16;
+            wp.alpha *= 0.975;
+          }
+          if (wp.alpha < 0.015) {
+            wakeParticles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.ellipse(wp.x, wp.y, wp.r * 2.4, wp.r * 0.55, 0, 0, Math.PI * 2);
+          ctx.fillStyle = wp.golden
+            ? `rgba(254, 226, 150, ${wp.alpha.toFixed(3)})`
+            : `rgba(241, 245, 249, ${wp.alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        // 2a. Rippling dark-gold water reflection directly beneath the hull
+        ctx.save();
+        ctx.globalAlpha = 0.24 * edgeAlpha;
+        ctx.translate(shipX, waterlineY + 2);
+        ctx.scale(1, -0.34);
+        ctx.rotate(-wavePitch * 0.7);
+        const refSlices = 10;
+        const sliceH = drawH / refSlices;
+        const srcSliceH = shipImg.naturalHeight / refSlices;
+        for (let s = 0; s < refSlices; s++) {
+          const rippleX = Math.sin(time * 2.8 + s * 0.9) * (3 + s * 0.9);
+          ctx.drawImage(
+            shipImg,
+            0,
+            s * srcSliceH,
+            shipImg.naturalWidth,
+            srcSliceH,
+            -drawW * 0.5 + rippleX,
+            -drawH + s * sliceH,
+            drawW,
+            sliceH + 1
+          );
+        }
+        ctx.restore();
+
+        // 2b. Main Photorealistic Wooden Tall Ship
+        ctx.save();
+        ctx.globalAlpha = edgeAlpha;
+        ctx.translate(shipX, waterlineY);
+        ctx.rotate(wavePitch);
+
+        // Soft warm sunset rim halo behind sails to blend naturally with the horizon light
+        const sailGlow = ctx.createRadialGradient(-drawW * 0.12, -drawH * 0.52, 8, -drawW * 0.1, -drawH * 0.5, drawW * 0.52);
+        sailGlow.addColorStop(0, `rgba(253, 186, 116, ${(0.22 * edgeAlpha).toFixed(3)})`);
+        sailGlow.addColorStop(1, 'rgba(253, 186, 116, 0)');
+        ctx.fillStyle = sailGlow;
+        ctx.beginPath();
+        ctx.arc(-drawW * 0.1, -drawH * 0.5, drawW * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw ship sitting realistically into the sea surface (slight bottom immersion)
+        ctx.drawImage(shipImg, -drawW * 0.5, -drawH * 0.955, drawW, drawH);
+        ctx.restore();
+
+        // 2c. Foreground water crest lapping softly across the lower hull edge
+        ctx.save();
+        ctx.globalAlpha = 0.52 * edgeAlpha;
+        const lapGrad = ctx.createLinearGradient(shipX - drawW * 0.42, waterlineY, shipX + drawW * 0.42, waterlineY);
+        lapGrad.addColorStop(0, 'rgba(254, 243, 199, 0)');
+        lapGrad.addColorStop(0.28, 'rgba(254, 243, 199, 0.75)');
+        lapGrad.addColorStop(0.65, 'rgba(251, 191, 36, 0.55)');
+        lapGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.beginPath();
+        ctx.moveTo(shipX - drawW * 0.4, waterlineY + 1);
+        ctx.quadraticCurveTo(
+          shipX,
+          waterlineY + 6 + Math.sin(time * 2.6) * 2.2,
+          shipX + drawW * 0.4,
+          waterlineY + 1
+        );
+        ctx.strokeStyle = lapGrad;
+        ctx.lineWidth = Math.max(1.5, 3 * (1 - voyage * 0.4));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (!prefersReduced) {
+        time += 0.016;
+      }
     }
 
     function loop() {
       rafId = null;
       if (!shouldAnimate()) return;
-      drawFrame();
+      drawGl();
+      drawFg();
       rafId = requestAnimationFrame(loop);
     }
 
@@ -154,18 +432,24 @@ const sunsetShipImg = withBase('/backgrounds/ocean-sunset-ship.jpg');
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        if (active) drawFrame();
+        if (active) {
+          drawGl();
+          drawFg();
+        }
       }
     }
 
     window.addEventListener('resize', () => {
-      init();
-      if (isSunsetMode() && !shouldAnimate()) drawFrame();
+      initFg();
+      if (isSunsetMode()) {
+        drawGl();
+        if (!shouldAnimate()) drawFg();
+      }
     });
     document.addEventListener('visibilitychange', syncVisibility);
     window.addEventListener('lose-sea:atmosphere-change', syncVisibility);
 
-    init();
+    initFg();
     syncVisibility();
   })();
 </script>
