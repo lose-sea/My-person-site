@@ -1,20 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DanmakuGuestbook from '../components/DanmakuGuestbook.tsx';
-import GiscusComments from '../components/GiscusComments.astro';
 import { SITE_PROFILE } from '../data/profile';
 ---
 
 <BaseLayout
-  title={`星海留言板 · ${SITE_PROFILE.brand}`}
-  description="在 lose_sea 的个人网站写下一句话，让它化作弹幕飘过整片海"
+  title={`星海弹幕留言板 · ${SITE_PROFILE.brand}`}
+  description="在 lose_sea 的个人网站写下一句话，让它化作无框流光弹幕飘过整片海面与星空"
   currentPath="/guestbook"
 >
-  <!-- Full-screen danmaku sky + floating launcher + drifting notes -->
+  <!-- Pure Full-Screen Borderless Danmaku Sky + Floating Launcher (zero listed wall) -->
   <DanmakuGuestbook client:load />
-
-  <!-- Optional public GitHub Discussions -->
-  <section class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pb-16">
-    <GiscusComments />
-  </section>
 </BaseLayout>
