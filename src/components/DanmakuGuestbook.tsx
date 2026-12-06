@@ -161,7 +161,7 @@ export default function DanmakuGuestbook() {
     <div className="relative">
       {/* ============ FULL-SCREEN BORDERLESS DANMAKU SKY ============ */}
       <div
-        className={`fixed inset-0 z-[5] pointer-events-none overflow-hidden transition-opacity duration-700 ${
+        className={`fixed inset-0 z-[15] pointer-events-none overflow-hidden transition-opacity duration-700 ${
           paused ? 'danmaku-paused' : ''
         }`}
         style={{ opacity: visible ? 1 : 0 }}
@@ -232,7 +232,7 @@ export default function DanmakuGuestbook() {
       </div>
 
       {/* ============ SINGLE-SCREEN OPEN SKY LAUNCHER ============ */}
-      <section className="relative z-10 min-h-[88svh] flex flex-col items-center justify-center px-4 sm:px-6 pt-24 pb-20 text-center">
+      <section className="relative z-[20] pointer-events-none min-h-[88svh] flex flex-col items-center justify-center px-4 sm:px-6 pt-24 pb-20 text-center">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full liquid-glass text-[11px] font-mono text-[var(--accent)] mb-5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>{messages.length} 条星海弹幕正在自由漂流 · 点击任意弹幕可细看</span>
@@ -249,8 +249,8 @@ export default function DanmakuGuestbook() {
           没有方框与列表束缚——写下一句话、挑一种光色，让它化作流光弹幕飘过整片海面与星空。
         </p>
 
-        {/* Floating Holographic Launcher Pill */}
-        <form onSubmit={handleSubmit} className="w-full max-w-2xl mt-9">
+        {/* Floating Holographic Launcher Pill (interactive above danmaku) */}
+        <form onSubmit={handleSubmit} className="relative z-[25] pointer-events-auto w-full max-w-2xl mt-9">
           <div
             className={`relative flex items-center gap-2 p-2 pl-3 rounded-full liquid-glass border shadow-2xl transition-all duration-300 ${
               launching ? 'scale-[0.97]' : 'scale-100'
