@@ -794,6 +794,19 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes danmakuFreshPulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.danmaku-fresh {
+  animation: danmakuFreshPulse 1.4s ease-in-out infinite;
+}
+
 /* =========================================================
    Cinematic Ocean & Sunset Sailing Background Motion & Scrims
    ========================================================= */

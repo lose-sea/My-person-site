@@ -3,47 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DanmakuGuestbook from '../components/DanmakuGuestbook.tsx';
 import GiscusComments from '../components/GiscusComments.astro';
 import { SITE_PROFILE } from '../data/profile';
-import { withBase } from '../utils/paths';
 ---
 
 <BaseLayout
-  title={`弹幕留言板 · ${SITE_PROFILE.brand}`}
-  description="在 lose_sea 的个人网站发射站内留言弹幕，看着你的问候从右向左飘过星海"
+  title={`星海留言板 · ${SITE_PROFILE.brand}`}
+  description="在 lose_sea 的个人网站写下一句话，让它化作弹幕飘过整片海"
   currentPath="/guestbook"
 >
-  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6">
-    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-      <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass text-xs font-mono text-[var(--accent)]">
-          <span>DANMAKU GUESTBOOK</span>
-          <span class="opacity-40">·</span>
-          <span>站内弹幕留言墙</span>
-        </div>
-        <h1 class="font-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight">
-          星海弹幕留言板
-        </h1>
-      </div>
+  <!-- Full-screen danmaku sky + floating launcher + drifting notes -->
+  <DanmakuGuestbook client:load />
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <a
-          href={withBase('/links')}
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium liquid-glass text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
-        >
-          浮光传送门 →
-        </a>
-        <a
-          href={withBase('/about')}
-          class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--bg-pill)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
-        >
-          关于站长
-        </a>
-      </div>
-    </header>
-
-    <!-- Interactive Danmaku Stage + Launcher + Archive -->
-    <DanmakuGuestbook client:load />
-
-    <!-- Optional Public GitHub Discussions Sync -->
+  <!-- Optional public GitHub Discussions -->
+  <section class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pb-16">
     <GiscusComments />
   </section>
 </BaseLayout>
