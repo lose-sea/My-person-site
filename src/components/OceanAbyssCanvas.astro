@@ -1,7 +1,9 @@
 ---
 import { withBase } from '../utils/paths';
 
-const deepBaseUrl = withBase('/backgrounds/deep-ocean-base.jpg');
+const canyonBaseUrl = withBase('/backgrounds/deep-canyon-base.jpg');
+const whaleUrl = withBase('/backgrounds/giant-whale-cutout.webp');
+const mantaUrl = withBase('/backgrounds/giant-manta-cutout.webp');
 const fishSpriteUrl = withBase('/backgrounds/deep-fish-sprite.png');
 const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
 ---
@@ -9,16 +11,18 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
 <div
   id="ocean-abyss-layer"
   class="fixed inset-0 z-[1] pointer-events-none overflow-hidden transition-opacity duration-700 opacity-0"
-  data-deep-src={deepBaseUrl}
+  data-canyon-src={canyonBaseUrl}
+  data-whale-src={whaleUrl}
+  data-manta-src={mantaUrl}
   data-fish-src={fishSpriteUrl}
   data-jelly-src={jellySpriteUrl}
   aria-hidden="true"
 >
-  <!-- Layer A: WebGL real-time underwater refraction & flowing god-ray caustics -->
+  <!-- Layer A: WebGL real-time abyssal canyon refraction & monumental volumetric god rays -->
   <canvas id="deep-gl-canvas" class="absolute inset-0 w-full h-full"></canvas>
-  <!-- Layer B: Photorealistic swimming bioluminescent fish (animated tail) + jellyfish + bubbles -->
+  <!-- Layer B: Giant Humpback Whale + Gliding Manta Rays + Bioluminescent Fish School + Jellyfish -->
   <canvas id="ocean-abyss-canvas" class="absolute inset-0 w-full h-full"></canvas>
-  <!-- Readability atmospheric scrim -->
+  <!-- Subtle readability scrim -->
   <div class="absolute inset-0 ocean-scrim-deep" />
 </div>
 
@@ -29,7 +33,9 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
     const fgCanvas = document.getElementById('ocean-abyss-canvas');
     if (!layer || !glCanvas || !fgCanvas) return;
 
-    const deepSrc = layer.dataset.deepSrc || '';
+    const canyonSrc = layer.dataset.canyonSrc || '';
+    const whaleSrc = layer.dataset.whaleSrc || '';
+    const mantaSrc = layer.dataset.mantaSrc || '';
     const fishSrc = layer.dataset.fishSrc || '';
     const jellySrc = layer.dataset.jellySrc || '';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,10 +44,29 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
     let height = 0;
     let time = 0;
     let rafId = null;
-    let pointer = { x: -9999, y: -9999 };
+    let pointer = { x: -9999, y: -9999, nx: 0, ny: 0, snx: 0, sny: 0 };
+
+    // Load all photorealistic underwater assets
+    const loadImg = (src, onLoad) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+      if (onLoad) img.onload = () => onLoad(img);
+      return img;
+    };
+
+    let whaleReady = false;
+    let mantaReady = false;
+    let fishReady = false;
+    let jellyReady = false;
+
+    const whaleImg = loadImg(whaleSrc, () => { whaleReady = true; });
+    const mantaImg = loadImg(mantaSrc, () => { mantaReady = true; });
+    const fishImg = loadImg(fishSrc, () => { fishReady = true; });
+    const jellyImg = loadImg(jellySrc, () => { jellyReady = true; });
 
     // ---------------------------------------------------------
-    // 1. WebGL Real-Time Underwater Refraction & Caustic Rays Shader
+    // 1. WebGL Real-Time Abyssal Canyon Refraction & Monumental God Rays
     // ---------------------------------------------------------
     const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false });
     let glProgram = null;
@@ -50,26 +75,7 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
     let uTimeLoc = null;
     let uResLoc = null;
     let uImgAspectLoc = null;
-
-    const deepImg = new Image();
-    deepImg.crossOrigin = 'anonymous';
-    deepImg.src = deepSrc;
-
-    const fishImg = new Image();
-    fishImg.crossOrigin = 'anonymous';
-    fishImg.src = fishSrc;
-    let fishReady = false;
-    fishImg.onload = () => {
-      fishReady = true;
-    };
-
-    const jellyImg = new Image();
-    jellyImg.crossOrigin = 'anonymous';
-    jellyImg.src = jellySrc;
-    let jellyReady = false;
-    jellyImg.onload = () => {
-      jellyReady = true;
-    };
+    let uMouseLoc = null;
 
     if (gl) {
       const vsSource = `
@@ -87,6 +93,7 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
         uniform float u_time;
         uniform vec2 u_res;
         uniform float u_imgAspect;
+        uniform vec2 u_mouse;
         varying vec2 v_uv;
 
         vec2 coverUV(vec2 uv) {
@@ -103,26 +110,35 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
         }
 
         void main() {
-          vec2 uv = coverUV(v_uv);
+          // Subtle camera parallax into the abyssal canyon
+          vec2 uv = coverUV(v_uv) + u_mouse * 0.014;
 
-          // Gentle underwater refraction ripple across entire water column (stronger near top surface)
-          float topWeight = mix(1.0, 0.35, uv.y);
-          float rx = sin(uv.y * 12.0 - u_time * 1.15 + uv.x * 6.0) * 0.0045 * topWeight;
-          float ry = cos(uv.x * 10.0 + u_time * 0.95 + uv.y * 5.0) * 0.0032 * topWeight;
-          vec2 sampleUV = clamp(uv + vec2(rx, ry), 0.002, 0.998);
+          // Underwater wave refraction strongest near turbulent ocean surface at top
+          float surfaceMask = smoothstep(0.75, 0.0, uv.y);
+          float rx = sin(uv.y * 14.0 - u_time * 1.25 + uv.x * 7.0) * 0.0042 * (0.28 + surfaceMask * 0.85);
+          float ry = cos(uv.x * 11.0 + u_time * 1.05 + uv.y * 6.0) * 0.003 * (0.25 + surfaceMask * 0.85);
+          vec2 sampleUV = clamp(uv + vec2(rx, ry), 0.003, 0.997);
 
           vec4 col = texture2D(u_tex, sampleUV);
 
-          // Animated volumetric god-ray caustics swaying gently from the top center
-          vec2 rayOrigin = vec2(0.52, -0.15);
-          vec2 d = uv - rayOrigin;
-          float angle = atan(d.y, d.x);
-          float ray1 = sin(angle * 15.0 + u_time * 0.55) * 0.5 + 0.5;
-          float ray2 = sin(angle * 23.0 - u_time * 0.42 + 1.3) * 0.5 + 0.5;
-          float rays = pow(ray1 * 0.6 + ray2 * 0.4, 2.4);
-          float depthFade = smoothstep(0.88, 0.0, uv.y) * smoothstep(0.9, 0.1, abs(uv.x - 0.52));
+          // Monumental swaying sun god-rays piercing down the center of the abyssal trench
+          vec2 sunOrigin = vec2(0.50, -0.14);
+          vec2 d = uv - sunOrigin;
+          float ang = atan(d.y, d.x);
+          float r1 = sin(ang * 16.0 + u_time * 0.52) * 0.5 + 0.5;
+          float r2 = sin(ang * 27.0 - u_time * 0.38 + 1.4) * 0.5 + 0.5;
+          float r3 = sin(ang * 9.0 + u_time * 0.25) * 0.5 + 0.5;
+          float shafts = pow(r1 * 0.48 + r2 * 0.32 + r3 * 0.2, 2.2);
 
-          col.rgb += vec3(0.24, 0.72, 0.88) * rays * depthFade * 0.16;
+          float trenchCenter = smoothstep(0.46, 0.05, abs(uv.x - 0.50));
+          float verticalFade = smoothstep(0.95, 0.0, uv.y);
+          col.rgb += vec3(0.32, 0.80, 0.96) * shafts * trenchCenter * verticalFade * 0.24;
+
+          // Subtle bioluminescent breathing pulse on canyon reef corals (lower left & right)
+          float coralBreath = 0.5 + 0.5 * sin(u_time * 1.1 + uv.x * 5.0);
+          float coralEdge = smoothstep(0.22, 0.45, abs(uv.x - 0.5)) * smoothstep(0.35, 0.85, uv.y);
+          float cyanMask = smoothstep(0.28, 0.65, col.g - col.r * 0.5);
+          col.rgb += vec3(0.08, 0.45, 0.42) * coralEdge * cyanMask * coralBreath * 0.28;
 
           gl_FragColor = col;
         }
@@ -153,36 +169,41 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
       uTimeLoc = gl.getUniformLocation(glProgram, 'u_time');
       uResLoc = gl.getUniformLocation(glProgram, 'u_res');
       uImgAspectLoc = gl.getUniformLocation(glProgram, 'u_imgAspect');
+      uMouseLoc = gl.getUniformLocation(glProgram, 'u_mouse');
 
-      deepImg.onload = () => {
-        imgAspect = deepImg.naturalWidth / Math.max(1, deepImg.naturalHeight);
+      loadImg(canyonSrc, (img) => {
+        imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, deepImg);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         glReady = true;
         if (isOceanMode()) {
           drawGl();
           drawFg();
         }
-      };
+      });
     } else {
-      glCanvas.style.backgroundImage = `url("${deepSrc}")`;
+      glCanvas.style.backgroundImage = `url("${canyonSrc}")`;
       glCanvas.style.backgroundSize = 'cover';
       glCanvas.style.backgroundPosition = 'center';
     }
 
     // ---------------------------------------------------------
-    // 2. 2D Photorealistic Swimming Bioluminescent Fish + Jellyfish + Bubbles
+    // 2. 2D Epic Marine Ecosystem: Giant Whale, Manta Rays, Glowing Fish School, Jellyfish & Bubbles
     // ---------------------------------------------------------
     const ctx = fgCanvas.getContext('2d');
-    let fishes = [];
+
+    let whale = { x: 0, y: 0, width: 520, speed: 0.42, phase: 0 };
+    let mantas = [];
+    let schoolCenter = { x: 0, y: 0, dir: 1, speed: 0.72 };
+    let schoolFish = [];
     let jellies = [];
     let bubbles = [];
-    let trailSparks = [];
+    let wakeBubbles = [];
 
     function initFg() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -201,49 +222,65 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
       fgCanvas.style.height = height + 'px';
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Photorealistic bioluminescent fish cruising at varied depths & speeds
-      const fishCount = Math.max(9, Math.min(14, Math.floor(width / 115)));
-      fishes = Array.from({ length: fishCount }, (_, i) => {
-        const dir = i % 3 === 0 ? -1 : 1;
-        const depth = 0.42 + Math.random() * 0.68;
-        const baseY = height * (0.16 + Math.random() * 0.68);
+      // 1. Colossal Humpback Whale cruising majestically through the sunlit center canyon
+      whale = {
+        x: width * 0.28,
+        y: height * 0.44,
+        width: Math.min(Math.max(width * 0.4, 290), 590),
+        speed: width < 640 ? 0.28 : 0.42,
+        phase: 0,
+      };
+
+      // 2. Pair of Giant Manta Rays gliding gracefully across opposite depths
+      mantas = [
+        {
+          x: width * 0.78,
+          y: height * 0.26,
+          width: Math.min(Math.max(width * 0.16, 125), 220),
+          speed: 0.68,
+          phase: 0.4,
+          alpha: 0.88,
+        },
+        {
+          x: width * 0.94,
+          y: height * 0.34,
+          width: Math.min(Math.max(width * 0.105, 86), 145),
+          speed: 0.56,
+          phase: 2.3,
+          alpha: 0.62,
+        },
+      ];
+
+      // 3. Synchronized Bioluminescent Deep-Sea Fish School (organic cohesive swarm, NOT scattered clones)
+      schoolCenter = { x: width * 0.55, y: height * 0.64, dir: 1, speed: 0.76 };
+      schoolFish = Array.from({ length: 11 }, (_, i) => {
+        const ring = i === 0 ? 0 : 1 + Math.floor((i - 1) / 5);
+        const angle = (i * 2.399) % (Math.PI * 2);
         return {
-          x: Math.random() * (width + 260) - 130,
-          y: baseY,
-          baseY,
-          dir,
-          width: (78 + Math.random() * 88) * depth,
-          speed: (0.58 + Math.random() * 0.92) * depth,
-          swimPhase: Math.random() * Math.PI * 2,
-          swimFreq: 0.1 + Math.random() * 0.06,
-          bobAmp: 8 + Math.random() * 18,
-          bobSpeed: 0.45 + Math.random() * 0.55,
-          // Intermittent bioluminescent pulse (subtle silhouette -> brilliant cyan glow)
-          glowPhase: Math.random() * Math.PI * 2,
-          glowSpeed: 0.011 + Math.random() * 0.014,
+          ox: Math.cos(angle) * (42 + ring * 55) + (Math.random() - 0.5) * 35,
+          oy: Math.sin(angle) * (20 + ring * 26) + (Math.random() - 0.5) * 20,
+          size: 52 + (i % 4) * 14,
+          swimOffset: i * 0.7,
+          glowDelay: i * 0.32,
           boost: 0,
         };
       });
 
-      // Photorealistic translucent jellyfish rising gracefully
-      const jellyCount = width < 640 ? 2 : 3;
-      jellies = Array.from({ length: jellyCount }, (_, i) => ({
-        x: width * (0.16 + i * 0.34 + (Math.random() - 0.5) * 0.08),
-        y: height * (0.25 + Math.random() * 0.55),
-        size: 62 + Math.random() * 52,
-        vy: -(0.16 + Math.random() * 0.14),
-        phase: Math.random() * Math.PI * 2,
-      }));
+      // 4. Two Luminous Deep-Sea Jellyfish rising near the dark canyon walls
+      jellies = [
+        { x: width * 0.14, y: height * 0.58, size: 78, vy: -0.15, phase: 0.3 },
+        { x: width * 0.86, y: height * 0.42, size: 62, vy: -0.13, phase: 2.8 },
+      ];
 
-      // Rising specular bubbles
-      const bCount = Math.min(36, Math.max(20, Math.floor(width / 44)));
-      bubbles = Array.from({ length: bCount }, () => ({
-        x: Math.random() * width,
+      // 5. Dense canyon vent bubble streams & ambient underwater snow
+      const bCount = Math.min(48, Math.max(24, Math.floor(width / 34)));
+      bubbles = Array.from({ length: bCount }, (_, i) => ({
+        x: i < 16 ? width * (0.2 + (i % 2) * 0.6) + (Math.random() - 0.5) * 60 : Math.random() * width,
         y: Math.random() * height,
-        r: 1.3 + Math.random() * 3.4,
-        vy: -(0.28 + Math.random() * 0.65),
+        r: 1.1 + Math.random() * 3.1,
+        vy: -(0.28 + Math.random() * 0.72),
         wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.02 + Math.random() * 0.025,
+        wobbleSpeed: 0.02 + Math.random() * 0.024,
       }));
     }
 
@@ -261,102 +298,222 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
       gl.uniform1f(uTimeLoc, time);
       gl.uniform2f(uResLoc, glCanvas.width, glCanvas.height);
       gl.uniform1f(uImgAspectLoc, imgAspect);
+      gl.uniform2f(uMouseLoc, pointer.snx, pointer.sny);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
-    // Draw real fish sprite with slice-based sine-wave tail swimming + intermittent bioluminescence!
-    function drawRealFish(f) {
-      if (!fishReady || !ctx) return;
+    // Draw Colossal Humpback Whale with stately 20-slice tail undulation & sunlit god-ray illumination
+    function drawGiantWhale() {
+      if (!whaleReady || !ctx) return;
 
-      const aspect = fishImg.naturalHeight / Math.max(1, fishImg.naturalWidth);
-      const drawW = f.width;
+      if (!prefersReduced) {
+        whale.phase += 0.024; // Slow, majestic deep-ocean fluke stroke
+        whale.x += whale.speed;
+        if (whale.x - whale.width * 0.65 > width + 80) {
+          whale.x = -whale.width * 0.65 - 80;
+          whale.y = height * (0.34 + Math.random() * 0.24);
+        }
+      }
+
+      const aspect = whaleImg.naturalHeight / Math.max(1, whaleImg.naturalWidth);
+      const drawW = whale.width;
       const drawH = drawW * aspect;
+      const bobY = Math.sin(whale.phase * 0.7) * 14;
+      const wy = whale.y + bobY;
 
-      // Intermittent glow cycle: quiet dim pass -> bright bioluminescent flare
-      const raw = Math.sin(f.glowPhase);
-      const flare = raw > 0.15 ? Math.pow((raw - 0.15) / 0.85, 1.4) : 0;
-      const glow = Math.min(1, flare + f.boost * 0.75);
+      // Natural brightness lift when crossing the central sunlit god-ray shaft
+      const centerDist = Math.abs(whale.x - width * 0.5) / Math.max(width * 0.5, 1);
+      const inLightShaft = Math.max(0, 1 - centerDist * 1.4);
+
+      // Emit occasional majestic bubble stream trailing behind the tail fluke
+      if (!prefersReduced && Math.random() < 0.26 && wakeBubbles.length < 48) {
+        wakeBubbles.push({
+          x: whale.x - drawW * 0.44 + (Math.random() - 0.5) * 20,
+          y: wy - drawH * 0.05 + (Math.random() - 0.5) * 16,
+          r: 1.2 + Math.random() * 2.8,
+          vy: -(0.35 + Math.random() * 0.45),
+          alpha: 0.52,
+        });
+      }
 
       ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.scale(f.dir, 1);
+      ctx.translate(whale.x, wy);
+      // Slight noble upward pitch toward the sunlit ocean surface
+      ctx.rotate(-0.05 + Math.sin(whale.phase * 0.7) * 0.025);
 
-      // Soft bioluminescent water halo when flaring
-      if (glow > 0.12) {
-        const halo = ctx.createRadialGradient(0, 0, drawW * 0.08, 0, 0, drawW * 0.78);
-        halo.addColorStop(0, `rgba(45, 212, 191, ${(glow * 0.34).toFixed(3)})`);
-        halo.addColorStop(0.55, `rgba(56, 189, 248, ${(glow * 0.14).toFixed(3)})`);
+      // Soft underwater sunlit scatter halo around the whale when entering central light column
+      if (inLightShaft > 0.08) {
+        const halo = ctx.createRadialGradient(0, -drawH * 0.15, drawW * 0.06, 0, 0, drawW * 0.58);
+        halo.addColorStop(0, `rgba(125, 211, 252, ${(inLightShaft * 0.22).toFixed(3)})`);
+        halo.addColorStop(0.6, `rgba(56, 189, 248, ${(inLightShaft * 0.08).toFixed(3)})`);
         halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.ellipse(0, 0, drawW * 0.78, drawH * 1.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, drawW * 0.58, drawH * 0.78, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Slice fish horizontally into 14 segments so body & tail flex smoothly while swimming
-      // (Fish sprite faces RIGHT: x=0 is tail tip, x=naturalWidth is nose)
-      const slices = 14;
-      const srcSliceW = fishImg.naturalWidth / slices;
+      // 20-slice graceful fluke & body wave (whale faces RIGHT: x=0 is tail fluke, right is snout)
+      const slices = 20;
+      const srcSliceW = whaleImg.naturalWidth / slices;
       const dstSliceW = drawW / slices;
 
-      const drawSliced = () => {
-        for (let i = 0; i < slices; i++) {
-          // progress: 0 at head (right), 1 at tail tip (left)
-          const tailFactor = 1 - i / (slices - 1);
-          const flex = Math.sin(f.swimPhase - tailFactor * 3.2) * (drawH * 0.16) * (tailFactor * tailFactor);
-          ctx.drawImage(
-            fishImg,
-            i * srcSliceW,
-            0,
-            srcSliceW + 0.5,
-            fishImg.naturalHeight,
-            -drawW * 0.5 + i * dstSliceW,
-            -drawH * 0.5 + flex,
-            dstSliceW + 0.8,
-            drawH
-          );
-        }
-      };
-
-      // Base translucent pass (always visible as sleek deep-sea fish)
-      ctx.globalAlpha = 0.36 + glow * 0.44;
-      drawSliced();
-
-      // Additive glowing bioluminescent pass when flaring!
-      if (glow > 0.08) {
-        ctx.globalCompositeOperation = 'screen';
-        ctx.globalAlpha = glow * 0.92;
-        drawSliced();
+      ctx.globalAlpha = 0.72 + inLightShaft * 0.22;
+      for (let i = 0; i < slices; i++) {
+        const tailFactor = 1 - i / (slices - 1); // 0 at snout, 1 at tail tip
+        const wave =
+          Math.sin(whale.phase - tailFactor * 2.5) *
+          (drawH * 0.16) *
+          Math.pow(tailFactor, 1.85);
+        ctx.drawImage(
+          whaleImg,
+          i * srcSliceW,
+          0,
+          srcSliceW + 0.6,
+          whaleImg.naturalHeight,
+          -drawW * 0.5 + i * dstSliceW,
+          -drawH * 0.5 + wave,
+          dstSliceW + 0.9,
+          drawH
+        );
       }
 
       ctx.restore();
+    }
 
-      // Emit glowing trail sparkles behind tail while illuminated
-      if (!prefersReduced && glow > 0.55 && Math.random() < 0.22 && trailSparks.length < 80) {
-        trailSparks.push({
-          x: f.x - f.dir * drawW * 0.44,
-          y: f.y + (Math.random() - 0.5) * drawH * 0.3,
-          r: 0.9 + Math.random() * 1.6,
-          alpha: 0.7,
-        });
+    // Draw Giant Gliding Manta Ray with smooth wingtip undulation
+    function drawManta(m) {
+      if (!mantaReady || !ctx) return;
+
+      if (!prefersReduced) {
+        m.phase += 0.042;
+        m.x -= m.speed;
+        if (m.x + m.width * 0.6 < -80) {
+          m.x = width + m.width * 0.6 + 90;
+          m.y = height * (0.18 + Math.random() * 0.34);
+        }
+      }
+
+      const aspect = mantaImg.naturalHeight / Math.max(1, mantaImg.naturalWidth);
+      const drawW = m.width;
+      const drawH = drawW * aspect;
+      const glideY = Math.sin(m.phase) * 11;
+
+      ctx.save();
+      ctx.translate(m.x, m.y + glideY);
+      ctx.rotate(Math.cos(m.phase) * 0.045);
+      ctx.globalAlpha = m.alpha;
+
+      // 14 horizontal-vertical slices so wings flex gracefully mid-glide
+      const slices = 14;
+      const srcSliceW = mantaImg.naturalWidth / slices;
+      const dstSliceW = drawW / slices;
+      for (let i = 0; i < slices; i++) {
+        const u = i / (slices - 1); // 0 left nose, 1 right tail
+        const wingFlex = Math.sin(m.phase - u * 2.6) * (drawH * 0.085) * Math.sin(u * Math.PI);
+        ctx.drawImage(
+          mantaImg,
+          i * srcSliceW,
+          0,
+          srcSliceW + 0.5,
+          mantaImg.naturalHeight,
+          -drawW * 0.5 + i * dstSliceW,
+          -drawH * 0.5 + wingFlex,
+          dstSliceW + 0.8,
+          drawH
+        );
+      }
+
+      ctx.restore();
+    }
+
+    // Draw Cohesive Bioluminescent Fish School with sweeping cyan glow wave
+    function drawFishSchool() {
+      if (!fishReady || !ctx) return;
+
+      if (!prefersReduced) {
+        schoolCenter.x += schoolCenter.dir * schoolCenter.speed;
+        if (schoolCenter.x > width + 240) {
+          schoolCenter.x = -240;
+          schoolCenter.y = height * (0.56 + Math.random() * 0.22);
+        }
+      }
+
+      const aspect = fishImg.naturalHeight / Math.max(1, fishImg.naturalWidth);
+
+      for (const f of schoolFish) {
+        const fx = schoolCenter.x + f.ox + Math.sin(time * 0.9 + f.swimOffset) * 14;
+        const fy = schoolCenter.y + f.oy + Math.cos(time * 0.75 + f.swimOffset) * 10;
+        const drawW = f.size;
+        const drawH = drawW * aspect;
+
+        // Cursor startle boost
+        const dx = fx - pointer.x;
+        const dy = fy - pointer.y;
+        if (dx * dx + dy * dy < 16000) f.boost = Math.min(1, f.boost + 0.14);
+        f.boost *= 0.95;
+
+        // Traveling bioluminescent pulse sweeps across the school like a shimmering wave
+        const raw = Math.sin(time * 0.85 - f.glowDelay);
+        const flare = raw > 0.2 ? Math.pow((raw - 0.2) / 0.8, 1.5) : 0;
+        const glow = Math.min(1, flare + f.boost * 0.75);
+
+        ctx.save();
+        ctx.translate(fx, fy);
+
+        const slices = 10;
+        const srcW = fishImg.naturalWidth / slices;
+        const dstW = drawW / slices;
+        const swimPhase = time * 6.5 + f.swimOffset;
+
+        const renderSlices = () => {
+          for (let i = 0; i < slices; i++) {
+            const tail = 1 - i / (slices - 1);
+            const flex = Math.sin(swimPhase - tail * 3.0) * (drawH * 0.14) * tail * tail;
+            ctx.drawImage(
+              fishImg,
+              i * srcW,
+              0,
+              srcW + 0.5,
+              fishImg.naturalHeight,
+              -drawW * 0.5 + i * dstW,
+              -drawH * 0.5 + flex,
+              dstW + 0.7,
+              drawH
+            );
+          }
+        };
+
+        ctx.globalAlpha = 0.34 + glow * 0.42;
+        renderSlices();
+        if (glow > 0.12) {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = glow * 0.85;
+          renderSlices();
+        }
+        ctx.restore();
       }
     }
 
-    function drawRealJelly(j) {
+    function drawJelly(j) {
       if (!jellyReady || !ctx) return;
+      if (!prefersReduced) {
+        j.phase += 0.025;
+        j.y += j.vy + Math.sin(j.phase) * 0.15;
+        j.x += Math.sin(j.phase * 0.35) * 0.22;
+        if (j.y < -j.size * 1.8) j.y = height + j.size * 1.4;
+      }
       const aspect = jellyImg.naturalHeight / Math.max(1, jellyImg.naturalWidth);
       const pulse = Math.sin(j.phase);
-      const scaleX = 1 + pulse * 0.08;
-      const scaleY = 1 - pulse * 0.07;
-      const drawW = j.size * scaleX;
-      const drawH = j.size * aspect * scaleY;
-      const glow = 0.52 + 0.48 * (0.5 + 0.5 * Math.sin(j.phase * 0.7));
+      const drawW = j.size * (1 + pulse * 0.08);
+      const drawH = j.size * aspect * (1 - pulse * 0.07);
+      const glow = 0.48 + 0.52 * (0.5 + 0.5 * Math.sin(j.phase * 0.7));
 
       ctx.save();
       ctx.translate(j.x, j.y);
-      ctx.rotate(Math.sin(j.phase * 0.45) * 0.08);
+      ctx.rotate(Math.sin(j.phase * 0.4) * 0.07);
       ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = 0.32 + glow * 0.48;
+      ctx.globalAlpha = 0.32 + glow * 0.42;
       ctx.drawImage(jellyImg, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
       ctx.restore();
     }
@@ -365,63 +522,38 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Real translucent jellyfish pulsing & rising
-      for (const j of jellies) {
-        if (!prefersReduced) {
-          j.phase += 0.028;
-          j.y += j.vy + Math.sin(j.phase) * 0.16;
-          j.x += Math.sin(j.phase * 0.35) * 0.25;
-          if (j.y < -j.size * 1.8) {
-            j.y = height + j.size * 1.4;
-            j.x = width * (0.14 + Math.random() * 0.72);
-          }
-        }
-        drawRealJelly(j);
-      }
+      // Back-to-front depth layering for true IMAX underwater depth!
+      // 1. Far canyon jellyfish
+      for (const j of jellies) drawJelly(j);
 
-      // 2. Bioluminescent trail sparks
-      for (let i = trailSparks.length - 1; i >= 0; i--) {
-        const sp = trailSparks[i];
-        sp.alpha *= 0.962;
-        sp.y -= 0.15;
-        if (sp.alpha < 0.02) {
-          trailSparks.splice(i, 1);
+      // 2. Gliding Giant Manta Rays in upper canyon
+      for (const m of mantas) drawManta(m);
+
+      // 3. Colossal Humpback Whale passing majestically through the central god rays
+      drawGiantWhale();
+
+      // 4. Whale tail wake bubbles
+      for (let i = wakeBubbles.length - 1; i >= 0; i--) {
+        const wb = wakeBubbles[i];
+        if (!prefersReduced) {
+          wb.y += wb.vy;
+          wb.alpha *= 0.985;
+        }
+        if (wb.alpha < 0.03) {
+          wakeBubbles.splice(i, 1);
           continue;
         }
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(103, 232, 249, ${sp.alpha.toFixed(3)})`;
-        ctx.fill();
+        ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${wb.alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
       }
 
-      // 3. Real bioluminescent fish swimming with undulating tails
-      for (const f of fishes) {
-        if (!prefersReduced) {
-          f.swimPhase += f.swimFreq * (1 + f.boost * 1.4);
-          f.glowPhase += f.glowSpeed;
-          f.x += f.dir * f.speed * (1 + f.boost * 1.8);
-          f.y = f.baseY + Math.sin(time * f.bobSpeed + f.swimPhase * 0.12) * f.bobAmp;
-          f.boost *= 0.96;
+      // 5. Bioluminescent Fish School sweeping across the lower foreground
+      drawFishSchool();
 
-          // Startle & bioluminescent flare near cursor
-          const dx = f.x - pointer.x;
-          const dy = f.y - pointer.y;
-          if (dx * dx + dy * dy < 19000) {
-            f.boost = Math.min(1, f.boost + 0.14);
-          }
-
-          if (f.dir === 1 && f.x > width + f.width) {
-            f.x = -f.width;
-            f.baseY = height * (0.16 + Math.random() * 0.68);
-          } else if (f.dir === -1 && f.x < -f.width) {
-            f.x = width + f.width;
-            f.baseY = height * (0.16 + Math.random() * 0.68);
-          }
-        }
-        drawRealFish(f);
-      }
-
-      // 4. Crystal rising bubbles
+      // 6. Rising specular underwater bubbles & thermal vent streams
       for (const b of bubbles) {
         if (!prefersReduced) {
           b.y += b.vy;
@@ -435,12 +567,12 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(186, 230, 253, 0.36)';
-        ctx.lineWidth = 0.85;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, Math.max(0.6, b.r * 0.28), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(240, 249, 255, 0.62)';
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, Math.max(0.55, b.r * 0.28), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.65)';
         ctx.fill();
       }
 
@@ -450,6 +582,8 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
     function loop() {
       rafId = null;
       if (!shouldAnimate()) return;
+      pointer.snx += (pointer.nx - pointer.snx) * 0.04;
+      pointer.sny += (pointer.ny - pointer.sny) * 0.04;
       drawGl();
       drawFg();
       rafId = requestAnimationFrame(loop);
@@ -482,10 +616,14 @@ const jellySpriteUrl = withBase('/backgrounds/deep-jelly-sprite.png');
     window.addEventListener('mousemove', (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
+      pointer.nx = e.clientX / Math.max(1, width) - 0.5;
+      pointer.ny = e.clientY / Math.max(1, height) - 0.5;
     });
     window.addEventListener('mouseleave', () => {
       pointer.x = -9999;
       pointer.y = -9999;
+      pointer.nx = 0;
+      pointer.ny = 0;
     });
     document.addEventListener('visibilitychange', syncVisibility);
     window.addEventListener('lose-sea:atmosphere-change', syncVisibility);
