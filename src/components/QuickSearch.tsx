@@ -237,7 +237,7 @@ export default function QuickSearch({ baseUrl = '/', articles = [] }: QuickSearc
         <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="py-10 text-center text-sm text-[var(--text-muted)]">
-              没有找到与 “{query}” 匹配的内容，试试搜索 <span className="text-[var(--accent)]">MyMusic</span>、<span className="text-[var(--accent)]">抽屉视图</span> 或 <span className="text-[var(--accent)]">链表</span>
+              没有找到与 “{query}” 匹配的内容，试试搜索 <span className="text-[var(--accent)]">Spotify_Clone</span>、<span className="text-[var(--accent)]">抽屉视图</span> 或 <span className="text-[var(--accent)]">链表</span>
             </div>
           ) : (
             results.map((hit, idx) => {

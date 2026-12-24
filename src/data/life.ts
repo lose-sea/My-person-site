@@ -114,8 +114,8 @@ export const LIFE_PHOTOS: LifePhoto[] = [
   },
   {
     id: 'life-mymusic-xcode',
-    title: '深夜调试 MyMusic 模拟器',
-    caption: '对着 Xcode 和 iPhone 16 Pro 模拟器一点点把 MMLibraryService 跑通的深夜。',
+    title: '深夜调试音乐播放器模拟器',
+    caption: '对着 Xcode 和 iPhone 16 Pro 模拟器一点点把音乐库服务跑通的深夜（Spotify_Clone 早期原型调试）。',
     date: '2026.11.10',
     location: '3G 实验室',
     tag: '3G 实验室',
@@ -281,7 +281,7 @@ export const LIFE_ESSAYS: LifeEssay[] = [
     tag: '心境',
     highlight: '我想要的，我都愿意再等一等。',
     content:
-      '夜里对着 Xcode 调试 MyMusic、啃 Swift 语法，再骑车穿过安静的校园夜路。慢一点没关系，把每一步踩稳，时间会给出答案。',
+      '夜里对着 Xcode 调试音乐播放器、啃 Swift 语法，再骑车穿过安静的校园夜路。慢一点没关系，把每一步踩稳，时间会给出答案。',
   },
   {
     id: 'essay-20th',

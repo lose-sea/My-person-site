@@ -155,7 +155,7 @@ export default function ProjectGallery({ baseUrl = '/' }: ProjectGalleryProps) {
               </div>
             </div>
 
-            {/* Real iOS Simulator Screenshots Gallery (MyMusic) */}
+            {/* Real iOS Simulator Screenshots Gallery */}
             {project.screenshots && project.screenshots.length > 0 && (
               <div className="mt-6 pt-6 border-t border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between mb-3">

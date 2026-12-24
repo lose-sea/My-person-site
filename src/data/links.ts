@@ -73,6 +73,15 @@ export const FRIEND_LINKS: FriendLink[] = [
     tag: '知识库',
   },
   {
+    id: 'my-spotify-clone',
+    name: 'Spotify_Clone · 音乐播放器',
+    desc: 'Objective-C + UIKit + Go 实时社交后端打造的高还原 Spotify 音乐社交应用',
+    url: 'https://github.com/lose-sea/Spotify_Clone',
+    category: 'my-spaces',
+    badge: '♫',
+    tag: '代表作品',
+  },
+  {
     id: 'my-csdn',
     name: 'CSDN · for_ever_love__',
     desc: '同步记录 C 语言、Objective-C、iOS UI 实战与 Python 原创博客',

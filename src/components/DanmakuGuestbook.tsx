@@ -26,7 +26,7 @@ const TAG_OPTIONS = ['路过打卡', 'iOS 交流', '催更笔记', '互换友链
 
 const SEED_MESSAGES: DanmakuMessage[] = [
   { id: 'seed-1', author: 'lose_sea', content: '欢迎来到我的星海留言板！写一句话，让它飘过这片海 ✦', tag: '站长欢迎', color: '#fbbf24', createdAt: '2026-11-30' },
-  { id: 'seed-2', author: '3G 实验室小伙伴', content: 'MyMusic 的歌词滚动和一起听房间做得好酷，继续冲 Swift！', tag: 'iOS 交流', color: '#34d399', createdAt: '2026-11-29' },
+  { id: 'seed-2', author: '3G 实验室小伙伴', content: 'Spotify_Clone 的歌词滚动和一起听房间做得好酷，继续冲 Swift！', tag: 'iOS 交流', color: '#34d399', createdAt: '2026-11-29' },
   { id: 'seed-3', author: '路过的 iOS 开发者', content: '抽屉视图那篇写得很清楚，刚好踩过 alpha <= 0.01 的坑', tag: 'iOS 交流', color: '#38bdf8', createdAt: '2026-11-28' },
   { id: 'seed-4', author: '夕阳下的旅人', content: '那艘木船驶向落日的背景太治愈了，看了好久', tag: '路过打卡', color: '#f472b6', createdAt: '2026-11-26' },
   { id: 'seed-5', author: '算法刷题搭子', content: '大一就把链表、AVL 树和堆都手写成笔记，太扎实了！', tag: '催更笔记', color: '#a78bfa', createdAt: '2026-11-25' },

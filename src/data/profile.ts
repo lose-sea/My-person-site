@@ -63,7 +63,7 @@ export const SITE_PROFILE = {
   about: {
     bioParagraphs: [
       '我是 lose_sea，西安高校计算机科学与技术专业 25 级本科生，现为学校 3G 移动应用开发实验室 iOS 组成员。',
-      '从大一上敲下第一行 C 语言、啃完链表/树/堆与内存存储，到通过实验室考核进入 iOS 组深耕 Objective-C 与 UIKit，再到独立架构并落地完整的音乐社交播放器 MyMusic 与 Spotify 像素级重制工程——我习惯用「真实项目 + 技术复盘笔记」把每个知识盲区踩实。',
+      '从大一上敲下第一行 C 语言、啃完链表/树/堆与内存存储，到通过实验室考核进入 iOS 组深耕 Objective-C 与 UIKit，再到独立架构并落地全栈音乐社交播放器 Spotify_Clone（Objective-C 客户端 + Go 实时社交后端）——我习惯用「真实项目 + 技术复盘笔记」把每个知识盲区踩实。',
       '目前正在系统推进 Swift 现代语法、并发模型与 SwiftUI，并持续打磨客户端工程架构、音视频播控与本地持久化能力。',
     ],
     education: {
@@ -73,7 +73,7 @@ export const SITE_PROFILE = {
       highlights: [
         '大一上完成 C 语言与经典数据结构手写实现，坚持输出每周技术复盘周报',
         '大一下系统掌握 Objective-C 底层原理（Runtime / MRC / Block）与 UIKit 纯代码布局',
-        '大二主攻完整 iOS 应用架构（MVC + Service + Manager）、AVPlayer 播控链与 WCDB 持久化，同步进阶 Swift',
+        '大二主攻完整 iOS 应用架构（MVC + Service + Manager + Database）、AVPlayer 播控链、WCDB 持久化与 Go/WebSocket 端云联调，同步进阶 Swift',
       ],
     },
     skillGroups: [
@@ -85,7 +85,7 @@ export const SITE_PROFILE = {
       {
         title: '工程架构与数据层',
         color: '#34d399',
-        items: ['MVC + Service + Manager', 'WCDB (SQLite)', 'GCD 多线程并发', 'AFNetworking / URLSession', 'YYModel / SDWebImage', 'CocoaPods'],
+        items: ['MVC + Service + Manager + DB', 'WCDB (SQLite)', 'GCD 多线程并发', 'AFNetworking / URLSession', 'YYModel / SDWebImage', 'CocoaPods'],
       },
       {
         title: '计算机基础与语言',
@@ -93,18 +93,18 @@ export const SITE_PROFILE = {
         items: ['C 语言与指针内存', '数据结构与算法', 'Runtime / objc_msgSend', '内存管理 MRC / ARC', 'HTTP / Socket 网络编程'],
       },
       {
-        title: 'Python 与开发工具',
+        title: '后端、Python 与开发工具',
         color: '#fbbf24',
-        items: ['Python 爬虫与可视化', 'Xcode / Instruments', 'Git & GitHub Actions', 'Astro / TypeScript（建站）'],
+        items: ['Go / WebSocket（社交后端）', 'Python 爬虫与可视化', 'Xcode / Instruments', 'Git & GitHub Actions', 'Astro / TypeScript（建站）'],
       },
     ],
   },
   stats: {
     codingDaysLabel: '编程旅程起点',
     codingStart: '2025.09',
-    iosProjectsCount: 7,
+    iosProjectsCount: 6,
     weeklyReportsCount: 40,
-    githubReposCount: 12,
+    githubReposCount: 10,
   },
 };
 
@@ -154,9 +154,9 @@ export const KNOWLEDGE_CAPSULES: KnowledgeCapsule[] = [
     question: '音乐播放器中 WCDB 持久化如何做到不卡顿？',
     tag: 'iOS 工程',
     summary:
-      '在 MyMusic 与 Spotify_MusicPlayer 中，所有数据库写入和批量查询统一收敛至独立串行 GCD 队列，数据库只存相对路径与歌曲元数据，不存二进制音频和过期 URL。',
+      '在 Spotify_Clone 中，所有数据库写入和批量查询统一收敛至独立串行 GCD 队列，数据库只存相对路径与歌曲元数据，不存二进制音频和过期 URL，并通过引用计数安全清理多账号共享音频文件。',
     keyPoints: [
-      '独占串行队列 com.sp.database.serial 顺序落盘，结果通过 dispatch_async 回到主线程',
+      '独占串行队列 com.spotifyclone.wcdb.serial 顺序落盘，结果通过 dispatch_async 回到主线程',
       'WCDB 宏依赖 Objective-C++，全部封装在 Database/*.mm 内，对外暴露纯 OC 头文件',
       '下载歌曲仅保存沙盒相对路径，规避 App 重启后容器 UUID 变化导致的路径失效',
     ],
@@ -166,7 +166,7 @@ export const KNOWLEDGE_CAPSULES: KnowledgeCapsule[] = [
         if (completion) completion(ok);
     });
 });`,
-    noteUrl: '/projects#mymusic',
+    noteUrl: '/projects#spotify-clone',
   },
   {
     id: 'c-endianness',
