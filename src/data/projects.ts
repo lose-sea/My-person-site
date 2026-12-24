@@ -153,12 +153,12 @@ export const PROJECTS: ProjectItem[] = [
     iconGradient: 'from-cyan-400 via-blue-500 to-violet-600',
     iconSymbol: '</>',
     description:
-      '由 objectiveC_learning_code、swift_learning、python_learning、C-learning 与 note 五大仓库组成的开源成长档案：从 C 语言学生管理系统、LeetCode 算法题解、40+ UIKit 专项实验，到 Python 爬虫可视化与 Swift 现代语法实践。',
+      '由 objectiveC_learning_code、iOS_Demo、leetcode、C-learning、c-language-leraning 与 note 组成的开源成长档案：从 C 语言学生管理系统、算法题解、40+ UIKit 专项实验，到 Python、Swift、SQL 与 3G 实验室周报笔记沉淀。',
     highlights: [
       'objectiveC_learning_code：覆盖 OC 基础、40+ UI 控件、Block/KVO/GCD/RunLoop/Runtime/WCDB',
-      'swift_learning：已完成基础语法、集合、控制流、函数、闭包、枚举、结构体与类',
-      'python_learning：覆盖面向对象、Socket 通信、电影数据爬虫、数据分析与 Pyecharts 图表',
-      'C 语言课设与算法笔记：学生管理系统 + 链表/树/堆/排序手写实现',
+      'note 知识库：集中归档 Swift、Python、C/C++、OC/iOS、SQL、Git 与 3G 实验室周报笔记',
+      'iOS_Demo：收录 3G Share、天气预报、网易云 UI、Zara 与计算器等完整 UIKit 仿写工程',
+      'C-learning / c-language-leraning / leetcode：记录 C 语言课设与链表/树/堆/排序手写刷题',
     ],
     techStack: ['Objective-C', 'Swift', 'C / C++', 'Python', 'Markdown'],
     repoUrl: 'https://github.com/lose-sea/objectiveC_learning_code',
