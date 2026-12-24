@@ -120,9 +120,9 @@ export const ROADMAP_STAGES: RoadmapMilestone[] = [
     ],
     deliverables: [
       {
-        label: 'python_learning 代码与笔记库',
-        detail: '包含基础语法、Socket 服务端客户端、高分电影爬虫与数据可视化案例',
-        url: 'https://github.com/lose-sea/python_learning',
+        label: 'Python 学习笔记与代码归档',
+        detail: '收录于 note/python_learning：包含基础语法、Socket 服务端客户端、高分电影爬虫与数据可视化案例',
+        url: 'https://github.com/lose-sea/note/tree/main/python_learning',
       },
       {
         label: 'CSDN「我想学 Python 了」专栏（39 篇）',

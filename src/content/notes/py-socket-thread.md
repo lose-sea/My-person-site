@@ -6,7 +6,7 @@ subTag: "网络编程"
 date: "2026-10-05"
 readTime: "6 分钟"
 summary: "动手搭建 TCP Socket 服务端与客户端会话程序，直观理解端口监听、字节流收发与多线程并发控制。"
-csdnUrl: "https://github.com/lose-sea/python_learning"
+csdnUrl: "https://github.com/lose-sea/note/tree/main/python_learning"
 featured: false
 ---
 

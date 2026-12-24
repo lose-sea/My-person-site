@@ -6,7 +6,7 @@ subTag: "数据可视化"
 date: "2026-09-24"
 readTime: "6 分钟"
 summary: "梳理 json.dumps / json.loads 数据转化流程，结合 Map 类与 VisualMapOpts 分段配色绘制中国及省级地理热力图。"
-csdnUrl: "https://github.com/lose-sea/python_learning"
+csdnUrl: "https://github.com/lose-sea/note/tree/main/python_learning"
 featured: false
 ---
 

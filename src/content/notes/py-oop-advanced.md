@@ -6,7 +6,7 @@ subTag: "Python 基础"
 date: "2026-08-22"
 readTime: "8 分钟"
 summary: "整理类与对象封装、常用设计模式以及迭代器、生成器与装饰器的工程写法。"
-csdnUrl: "https://github.com/lose-sea/python_learning"
+csdnUrl: "https://github.com/lose-sea/note/tree/main/python_learning"
 featured: false
 ---
 
